@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  /* Ornate Solar brand: coral-orange from the logo */
+  --color-brand-50: #fff3ef;
+  --color-brand-100: #ffe3d9;
+  --color-brand-200: #ffc5b2;
+  --color-brand-300: #ff9f82;
+  --color-brand-400: #ff7a59;
+  --color-brand-500: #f2603f;
+  --color-brand-600: #dc4a28;
+  --color-brand-700: #b73a1d;
+
+  --color-canvas: #f4f5f9;
+  --color-line: #e7e9f0;
+  --color-thead: #e5e9f2;
+  --color-ink: #1d2330;
+  --color-muted: #6b7280;
+  --color-faint: #9aa1ae;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-pop: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.06);
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* tabular numerals for anything live */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* thin scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d5d9e2 transparent;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0.45); }
+  70% { box-shadow: 0 0 0 6px rgb(34 197 94 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0); }
+}
+.live-dot {
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes flash-update {
+  from { background-color: rgb(255 243 239); }
+  to { background-color: transparent; }
+}
+.flash {
+  animation: flash-update 1.2s ease-out;
+}
