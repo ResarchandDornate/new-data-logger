@@ -11,8 +11,7 @@ const isIdle = (v: number | null) => v == null || v <= 0;
 /**
  * Drop the night: runs of 0 W (or not-reported) points are removed. The zero right
  * after production stops and the zero right before it starts are kept, so the
- * curve still ramps to the axis at dusk and dawn. A single null between them breaks
- * the line, leaving a gap instead of a flat line of "0 W" dots.
+ * curve still ramps to the axis at dusk and dawn.
  */
 export function trimIdle(points: Pt[]): Pt[] {
   const out: Pt[] = [];
@@ -24,42 +23,60 @@ export function trimIdle(points: Pt[]): Pt[] {
     }
     const prevActive = i > 0 && !isIdle(points[i - 1][1]);
     const nextActive = i < points.length - 1 && !isIdle(points[i + 1][1]);
-    if (prevActive || nextActive) {
-      out.push([t, v == null ? null : 0]);
-      // break the line between dusk and the next dawn
-      if (prevActive && !nextActive && i < points.length - 1) out.push([t + 1, null]);
-    }
+    if (prevActive || nextActive) out.push([t, v == null ? null : 0]);
   }
-  // no leading/trailing break markers
-  while (out.length && out[out.length - 1][1] == null) out.pop();
-  while (out.length && out[0][1] == null) out.shift();
   return out;
 }
 
-/** Power over time (W). Points: [epochMs, watts|null]. Night-time zeros are trimmed. `xMin` pins the axis start. */
-export function powerAreaOption(raw: Pt[], color = "#f97316", multiDay = false, xMin?: number) {
+const dayKey = (ms: number) => new Date(ms).toDateString();
+
+/**
+ * Power over time (W). Points: [epochMs, watts|null].
+ * Night-time is removed completely: readings sit on a category axis (one slot per
+ * reading), so consecutive days join with no empty night. A dashed line marks
+ * where each new day starts, and the date is labelled in the middle of its day.
+ */
+export function powerAreaOption(raw: Pt[], color = "#f97316", multiDay = false) {
   const points = trimIdle(raw);
+  const times = points.map((p) => p[0]);
+  const cats = times.map(String);
+
+  // [startIndex, endIndex] of each calendar day
+  const days: [number, number][] = [];
+  times.forEach((t, i) => {
+    if (i === 0 || dayKey(t) !== dayKey(times[i - 1])) days.push([i, i]);
+    else days[days.length - 1][1] = i;
+  });
+  const dayMids = new Set(days.map(([a, b]) => Math.floor((a + b) / 2)));
+  const boundaries = days.slice(1).map(([a]) => cats[a]);
+
   return {
     grid: { left: 64, right: 16, top: 16, bottom: 28 },
     tooltip: {
       ...TOOLTIP,
-      formatter: (ps: { value: Pt }[]) => {
-        const p = ps.find((x) => x.value[1] != null);
-        return p ? `${fmtDateTime(p.value[0])}<br/><b>${fmtPower(p.value[1])}</b>` : "";
+      formatter: (ps: { dataIndex: number; value: number | null }[]) => {
+        const p = ps[0];
+        return p && p.value != null ? `${fmtDateTime(times[p.dataIndex])}<br/><b>${fmtPower(p.value)}</b>` : "";
       },
     },
     xAxis: {
-      type: "time",
+      type: "category",
+      data: cats,
+      boundaryGap: false,
       ...AXIS,
-      min: xMin,
       splitLine: { show: false },
-      axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => (multiDay ? fmtShortDate(v) : fmtTime(v).replace(":00 ", " ")) },
+      axisLabel: {
+        ...AXIS.axisLabel,
+        // multi-day: one date label per day; single day: times, spaced automatically
+        interval: multiDay ? (i: number) => dayMids.has(i) : "auto",
+        formatter: (v: string) => (multiDay ? fmtShortDate(Number(v)) : fmtTime(Number(v)).replace(":00 ", " ")),
+      },
     },
     yAxis: { type: "value", ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (v: number) => fmtPower(v, v >= 1e6 ? 1 : 0) } },
     series: [
       {
         type: "line",
-        data: points,
+        data: points.map((p) => p[1]),
         symbol: "circle",
         symbolSize: 4,
         showSymbol: points.length < 120,
@@ -68,6 +85,9 @@ export function powerAreaOption(raw: Pt[], color = "#f97316", multiDay = false, 
         lineStyle: { width: 2, color },
         itemStyle: { color },
         areaStyle: AREA(color, 0.55),
+        markLine: boundaries.length
+          ? { symbol: "none", silent: true, label: { show: false }, lineStyle: { color: "#c3c8d2", type: "dashed", width: 1 }, data: boundaries.map((c) => ({ xAxis: c })) }
+          : undefined,
       },
     ],
   };

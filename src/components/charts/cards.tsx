@@ -54,7 +54,7 @@ export function GenerationCard({ device, inverterId, title = "Generation", poll 
     return {
       // every point is 0 W / not reported (e.g. 1 h window at night)
       idle: pts.length > 0 && n === 0,
-      option: powerAreaOption(series, "#f97316", range !== "24h", from),
+      option: powerAreaOption(series, "#f97316", range !== "24h"),
       stats: [`Maximum: ${max ? `${fmtPower(max[1])} at ${new Date(max[0]).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "—"}`, `Average: ${fmtPower(n ? sum / n : null)}`],
     };
   }, [data, range]);
