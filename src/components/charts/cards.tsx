@@ -10,6 +10,16 @@ import type { EnergySummary, Generation } from "@/lib/types";
 
 type Range = "24h" | "3d" | "7d" | "30d";
 
+/** The "24 h" view shows the solar day: from 05:30 today (or yesterday, before 05:30). */
+const DAY_START_HOUR = 5;
+const DAY_START_MIN = 30;
+function solarDayStart(now = Date.now()) {
+  const d = new Date(now);
+  d.setHours(DAY_START_HOUR, DAY_START_MIN, 0, 0);
+  if (now < d.getTime()) d.setDate(d.getDate() - 1);
+  return d.getTime();
+}
+
 /**
  * generation/: range ≤ 3d -> "minute" bucket (power curve), > 3d -> "day" bucket (energy bars).
  * Works for the whole fleet, one logger (device) or one inverter (device + inverter_id).
@@ -21,14 +31,18 @@ export function GenerationCard({ device, inverterId, title = "Generation", poll 
     { refreshInterval: poll },
   );
 
-  const { option, stats } = useMemo(() => {
+  const { option, stats, idle } = useMemo(() => {
     const pts = data?.points ?? [];
     if (data?.bucket === "day") {
       const rows = pts.map((p) => ({ time: p.time, kwh: p.energy_kwh ?? null }));
       const total = rows.reduce((s, r) => s + (r.kwh ?? 0), 0);
-      return { option: energyBarOption(rows, fmtShortDate, "#f2603f"), stats: [`Total: ${fmtEnergy(total)}`, `Daily average: ${fmtEnergy(rows.length ? total / rows.length : 0)}`] };
+      return { idle: false, option: energyBarOption(rows, fmtShortDate, "#f2603f"), stats: [`Total: ${fmtEnergy(total)}`, `Daily average: ${fmtEnergy(rows.length ? total / rows.length : 0)}`] };
     }
-    const series = pts.map((p) => [toMs(p.time) ?? 0, p.power_w ?? null] as [number, number | null]);
+    // generation/ only takes a rolling range; 24h always contains the latest 05:30, so trim to it
+    const from = range === "24h" ? solarDayStart() : undefined;
+    const series = pts
+      .map((p) => [toMs(p.time) ?? 0, p.power_w ?? null] as [number, number | null])
+      .filter(([t]) => from == null || t >= from);
     let max: [number, number] | null = null;
     let sum = 0;
     let n = 0;
@@ -38,7 +52,9 @@ export function GenerationCard({ device, inverterId, title = "Generation", poll 
       if (w > 0) (sum += w), n++;
     }
     return {
-      option: powerAreaOption(series, "#f97316", range !== "24h"),
+      // every point is 0 W / not reported (e.g. 1 h window at night)
+      idle: pts.length > 0 && n === 0,
+      option: powerAreaOption(series, "#f97316", range !== "24h", from),
       stats: [`Maximum: ${max ? `${fmtPower(max[1])} at ${new Date(max[0]).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "—"}`, `Average: ${fmtPower(n ? sum / n : null)}`],
     };
   }, [data, range]);
@@ -66,6 +82,8 @@ export function GenerationCard({ device, inverterId, title = "Generation", poll 
         <div className="px-4 pb-4"><Skeleton className="h-[264px] w-full" /></div>
       ) : data && !data.points.length ? (
         <div className="grid h-[280px] place-items-center text-muted">No data in this window</div>
+      ) : idle ? (
+        <div className="grid h-[280px] place-items-center text-muted">No generation in this window</div>
       ) : (
         <EChart option={option} height={280} className="px-2" notMerge />
       )}
