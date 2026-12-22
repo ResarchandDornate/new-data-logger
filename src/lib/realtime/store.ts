@@ -20,9 +20,11 @@ export interface LiveDevice extends LivePayload {
 interface LiveState {
   devices: Record<number, LiveDevice>;
   updates: number;
+  /** when this browser last received a real_time_update push */
+  lastPushAt: number | null;
 }
 
-export const useLive = create<LiveState>(() => ({ devices: {}, updates: 0 }));
+export const useLive = create<LiveState>(() => ({ devices: {}, updates: 0, lastPushAt: null }));
 
 const FLUSH_MS = 300;
 let pending: Map<number, LiveDevice> | null = null;
@@ -45,12 +47,15 @@ export function pushLive(rows: LivePayload[], kind: "latest_data" | "real_time_u
       useLive.setState((s) => ({ devices: { ...s.devices, ...Object.fromEntries(batch) }, updates: s.updates + batch.size }));
     }, FLUSH_MS);
 
-  if (kind === "real_time_update") invalidate(rows.map((r) => r.device_id));
+  if (kind === "real_time_update") {
+    useLive.setState({ lastPushAt: now });
+    invalidate(rows.map((r) => r.device_id));
+  }
 }
 
 export function clearLive() {
   pending = null;
-  useLive.setState({ devices: {}, updates: 0 });
+  useLive.setState({ devices: {}, updates: 0, lastPushAt: null });
 }
 
 // ------------------------------------------------------------------ throttled re-fetch

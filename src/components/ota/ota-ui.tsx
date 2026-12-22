@@ -50,7 +50,7 @@ export function JobState({ state }: { state: OtaJobState }) {
 export function CountsBar({ counts, total, className }: { counts: OtaCampaign["counts"]; total: number; className?: string }) {
   const order: OtaJobState[] = ["success", "rebooting", "installing", "verifying", "downloading", "requested", "failed", "rollback", "skipped", "cancelled"];
   return (
-    <div className={clsx("flex h-2 overflow-hidden rounded-full bg-[#eef0f5]", className)} title={Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(", ")}>
+    <div className={clsx("flex h-2 overflow-hidden rounded-full bg-chip", className)} title={Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(", ")}>
       {order.map((s) => (counts[s] ? <div key={s} className={BAR[s]} style={{ width: `${((counts[s] ?? 0) / Math.max(1, total)) * 100}%` }} /> : null))}
     </div>
   );

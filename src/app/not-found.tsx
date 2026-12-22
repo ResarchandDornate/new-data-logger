@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export default function NotFound() {
   return (
-    <div className="grid min-h-screen place-items-center bg-canvas p-6 text-center">
+    <div className="grid min-h-viewport place-items-center bg-canvas p-6 text-center">
       <div>
         <Image src="/ornate-logo.png" alt="Ornate Solar" width={160} height={58} className="mx-auto h-12 w-auto" />
         <h1 className="mt-6 text-[20px] font-semibold">Page not found</h1>

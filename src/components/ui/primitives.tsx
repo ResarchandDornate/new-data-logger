@@ -19,7 +19,7 @@ export function Badge({ tone = "gray", children, className }: { tone?: Tone; chi
 // ------------------------------------------------------------------ Card
 export function Card({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={clsx("rounded-lg border border-line bg-white shadow-card", className)} {...rest}>
+    <div className={clsx("rounded-lg border border-line bg-surface shadow-card", className)} {...rest}>
       {children}
     </div>
   );
@@ -39,10 +39,10 @@ export function CardHeader({ title, actions, children }: { title: React.ReactNod
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "soft";
 const BTN: Record<BtnVariant, string> = {
   primary: "bg-brand-500 text-white hover:bg-brand-600 disabled:bg-brand-300",
-  secondary: "border border-line bg-white text-ink hover:bg-canvas disabled:text-faint",
+  secondary: "border border-line bg-surface text-ink hover:bg-canvas disabled:text-faint",
   ghost: "text-muted hover:bg-canvas hover:text-ink",
   danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300",
-  soft: "bg-[#eceff5] text-ink hover:bg-[#e2e6ee]",
+  soft: "bg-chip text-ink hover:bg-chip-hover",
 };
 
 export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: "sm" | "md"; loading?: boolean }>(
@@ -69,7 +69,7 @@ export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
 
 // ------------------------------------------------------------------ Inputs
 export const inputClass =
-  "h-8 w-full rounded-md border border-line bg-white px-2.5 text-[12.5px] text-ink placeholder:text-faint outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100";
+  "h-8 w-full rounded-md border border-line bg-surface px-2.5 text-[12.5px] text-ink placeholder:text-faint outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100";
 
 export function SearchInput({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string }) {
   return (
@@ -87,7 +87,7 @@ export function SearchInput({ value, onChange, placeholder, className }: { value
 
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: React.ReactNode }[] }) {
   return (
-    <div className="inline-flex h-8 rounded-md border border-line bg-white p-0.5">
+    <div className="inline-flex h-8 rounded-md border border-line bg-surface p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -95,7 +95,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
           onClick={() => onChange(o.value)}
           className={clsx(
             "inline-flex items-center gap-1.5 rounded px-2.5 text-[12px] font-medium transition-colors",
-            value === o.value ? "bg-[#eceff5] text-ink" : "text-muted hover:text-ink",
+            value === o.value ? "bg-chip text-ink" : "text-muted hover:text-ink",
           )}
         >
           {o.label}
@@ -130,7 +130,7 @@ export function ErrorBanner({ error, onRetry }: { error: Error; onRetry?: () => 
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <span className={clsx("block animate-pulse rounded bg-[#eceff5]", className)} />;
+  return <span className={clsx("block animate-pulse rounded bg-chip", className)} />;
 }
 
 // ------------------------------------------------------------------ Page header

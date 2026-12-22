@@ -35,7 +35,7 @@ export default function DataloggerLayout({ children }: { children: React.ReactNo
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-[19px] font-semibold tracking-[-0.01em]">{device ? `${device.name} Insights` : <Skeleton className="h-6 w-64" />}</h1>
           {device && <StatusPill status={status} />}
-          {device?.is_hidden && <span className="rounded bg-[#eef0f6] px-1.5 text-[11px] font-medium text-muted">Hidden</span>}
+          {device?.is_hidden && <span className="rounded bg-chip px-1.5 text-[11px] font-medium text-muted">Hidden</span>}
         </div>
         <nav className="mt-0.5 flex items-center gap-1 text-[12px] text-brand-600" aria-label="Breadcrumb">
           <Link href="/dataloggers" className="hover:underline">
@@ -53,7 +53,7 @@ export default function DataloggerLayout({ children }: { children: React.ReactNo
       )}
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <nav className="shrink-0 rounded-lg border border-line bg-white p-2 shadow-card lg:sticky lg:top-[68px] lg:w-[200px]">
+        <nav className="shrink-0 rounded-lg border border-line bg-surface p-2 shadow-card lg:sticky lg:top-[68px] lg:w-[200px]">
           <ul className="flex gap-1 overflow-x-auto lg:flex-col">
             {TABS.filter((t) => !t.staff || staff).map((t) => {
               const href = base + t.seg;

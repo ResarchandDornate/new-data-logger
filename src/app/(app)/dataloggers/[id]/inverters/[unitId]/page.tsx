@@ -46,7 +46,7 @@ export default function InverterPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2.5">
-        <Link href={`/dataloggers/${id}/inverters`} className="rounded-md p-1 text-muted hover:bg-white hover:text-ink" aria-label="Back to inverters">
+        <Link href={`/dataloggers/${id}/inverters`} className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink" aria-label="Back to inverters">
           <ArrowLeft className="size-4" />
         </Link>
         <h2 className="text-[16px] font-semibold">{unit?.name ?? <Skeleton className="h-5 w-40" />}</h2>
@@ -150,7 +150,7 @@ export default function InverterPage() {
           <CardHeader title="Raw Metrics" actions={<span className="text-[12px] text-muted">keys the schema doesn&apos;t model</span>} />
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-b-lg border-t border-line bg-line sm:grid-cols-4">
             {Object.entries(reading.metrics).map(([k, v]) => (
-              <div key={k} className="bg-white px-4 py-2.5">
+              <div key={k} className="bg-surface px-4 py-2.5">
                 <div className="text-[11px] text-muted">{k}</div>
                 <div className="break-all text-[12.5px] font-medium">{typeof v === "object" ? JSON.stringify(v) : String(v)}</div>
               </div>

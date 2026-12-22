@@ -70,7 +70,7 @@ export function PowerGauge({ percent }: { percent: number }) {
   const labels = [0, 20, 40, 60, 80, 100, 120].map((v) => {
     const [x, y] = pt(angleOf(v), r + 26);
     return (
-      <text key={v} x={x} y={y} fontSize="11" fill="#4b5563" textAnchor="middle" dominantBaseline="middle">
+      <text key={v} x={x} y={y} fontSize="11" style={{ fill: "var(--color-muted)" }} textAnchor="middle" dominantBaseline="middle">
         {v}%
       </text>
     );
@@ -88,11 +88,11 @@ export function PowerGauge({ percent }: { percent: number }) {
         Overload
       </text>
       <g style={{ transform: `rotate(${needleDeg}deg)`, transformOrigin: `${cx}px ${cy}px`, transition: "transform 700ms cubic-bezier(.2,.8,.2,1)" }}>
-        <path d={`M ${cx - 4} ${cy} L ${cx + r - 30} ${cy - 1.2} L ${cx + r - 30} ${cy + 1.2} Z`} fill="#1f2937" />
-        <path d={`M ${cx} ${cy - 4.5} L ${cx + r - 30} ${cy} L ${cx} ${cy + 4.5} Z`} fill="#1f2937" />
+        <path d={`M ${cx - 4} ${cy} L ${cx + r - 30} ${cy - 1.2} L ${cx + r - 30} ${cy + 1.2} Z`} style={{ fill: "var(--color-ink)" }} />
+        <path d={`M ${cx} ${cy - 4.5} L ${cx + r - 30} ${cy} L ${cx} ${cy + 4.5} Z`} style={{ fill: "var(--color-ink)" }} />
       </g>
-      <circle cx={cx} cy={cy} r={5} fill="#1f2937" />
-      <text x={cx} y={cy + 48} fontSize="30" fontWeight={500} fill="#1d2330" textAnchor="middle" className="tnum">
+      <circle cx={cx} cy={cy} r={5} style={{ fill: "var(--color-ink)" }} />
+      <text x={cx} y={cy + 48} fontSize="30" fontWeight={500} style={{ fill: "var(--color-ink)" }} textAnchor="middle" className="tnum">
         {display}%
       </text>
     </svg>

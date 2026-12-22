@@ -75,7 +75,7 @@ export default function CampaignPage() {
       header: "Progress",
       render: (j) => (
         <span className="flex min-w-[150px] items-center gap-2">
-          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-[#eef0f5]">
+          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-chip">
             <span className={`block h-full rounded-full ${j.state === "failed" || j.state === "rollback" ? "bg-red-500" : j.state === "success" ? "bg-green-500" : "bg-blue-500"}`} style={{ width: `${j.progress}%` }} />
           </span>
           <span className="tnum text-[12px] text-muted">

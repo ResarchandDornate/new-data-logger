@@ -67,11 +67,11 @@ function Login() {
   }
 
   return (
-    <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-viewport bg-canvas lg:grid-cols-[1.1fr_1fr]">
       <div className="relative hidden overflow-hidden bg-[#1d2330] lg:block">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_10%,rgba(242,96,63,.45),transparent_55%),radial-gradient(ellipse_at_90%_90%,rgba(242,96,63,.18),transparent_50%)]" />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Image src="/ornate-logo.png" alt="Ornate Solar" width={170} height={62} className="h-12 w-auto self-start rounded-md bg-white px-3 py-2" priority />
+          <Image src="/ornate-logo.png" alt="Ornate Solar" width={170} height={62} className="h-12 w-auto self-start rounded-md bg-surface px-3 py-2" priority />
           <div>
             <h1 className="max-w-md text-[34px] font-semibold leading-tight tracking-[-0.02em]">Every datalogger and inverter, live in one place.</h1>
             <p className="mt-4 max-w-md text-[15px] text-white/70">Fleet power and energy, plant-level rollups, inverter control and firmware updates for the Hopewind monitoring network.</p>

@@ -77,7 +77,7 @@ export function MultiSelect({
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={clsx(
-          "flex h-8 w-full items-center gap-2 rounded-md border bg-white pl-2.5 pr-2 text-left text-[12.5px] outline-none transition",
+          "flex h-8 w-full items-center gap-2 rounded-md border bg-surface pl-2.5 pr-2 text-left text-[12.5px] outline-none transition",
           open ? "border-brand-400 ring-2 ring-brand-100" : "border-line",
         )}
         aria-haspopup="listbox"
@@ -102,7 +102,7 @@ export function MultiSelect({
         )}
       </button>
       {open && (
-        <div className="absolute left-0 top-9 z-30 w-full min-w-[220px] overflow-hidden rounded-lg border border-line bg-white shadow-pop">
+        <div className="absolute left-0 top-9 z-30 w-full min-w-[220px] overflow-hidden rounded-lg border border-line bg-surface shadow-pop">
           <div className="relative border-b border-line">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-faint" />
             <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="h-8 w-full pl-8 pr-2 text-[12.5px] outline-none" />

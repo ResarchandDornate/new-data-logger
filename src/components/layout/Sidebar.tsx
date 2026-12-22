@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
-import { Building2, ChevronDown, ChevronRight, HardDriveDownload, LayoutGrid, Router, ShieldCheck, Siren } from "lucide-react";
+import { Building2, ChevronDown, ChevronRight, HardDriveDownload, LayoutGrid, Router, Settings, ShieldCheck, Siren } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { useAuth } from "@/lib/auth";
 
@@ -19,6 +19,7 @@ const NAV: (Item | Group)[] = [
   { href: "/manufacturers", label: "Manufacturers", icon: Building2 },
   { href: "/alerts", label: "Alerts", icon: Siren },
   { href: "/firmware", label: "Firmware OTA", icon: HardDriveDownload, staff: true },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function Sidebar() {
@@ -77,7 +78,7 @@ export function Sidebar() {
             >
               <item.icon className="size-4" strokeWidth={2.2} />
               {item.label}
-              {item.staff && <span className="ml-auto rounded bg-[#eef0f6] px-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted">Staff</span>}
+              {item.staff && <span className="ml-auto rounded bg-chip px-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted">Staff</span>}
             </Link>
           );
         })}

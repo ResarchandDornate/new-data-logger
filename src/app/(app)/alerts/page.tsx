@@ -24,7 +24,7 @@ export default function AlertsPage() {
           view === "history" && (
             <label className="flex items-center gap-2 text-[12px] text-muted">
               Load latest
-              <select value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="h-8 rounded-md border border-line bg-white px-2 text-[12.5px] text-ink">
+              <select value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="h-8 rounded-md border border-line bg-surface px-2 text-[12.5px] text-ink">
                 {LIMITS.map((l) => (
                   <option key={l} value={l}>
                     {l.toLocaleString("en-IN")}

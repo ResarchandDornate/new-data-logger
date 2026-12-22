@@ -116,7 +116,7 @@ export default function DataloggerDetails() {
             ["Power factor", fmtNum(site?.power_factor, 3)],
             ["Efficiency", fmtNum(site?.efficiency, 2, "%")],
           ].map(([k, v]) => (
-            <div key={k} className="bg-white px-4 py-3">
+            <div key={k} className="bg-surface px-4 py-3">
               <div className="text-[11.5px] text-muted">{k}</div>
               <div className="tnum mt-0.5 text-[15px] font-semibold">{site ? v : <Skeleton className="h-5 w-14" />}</div>
             </div>

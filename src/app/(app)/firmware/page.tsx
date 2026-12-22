@@ -39,7 +39,7 @@ function Firmware() {
     return (
       <div>
         <PageHeader title="Firmware OTA" />
-        <div className="rounded-lg border border-line bg-white">
+        <div className="rounded-lg border border-line bg-surface">
           <EmptyState title="Staff only" hint="Firmware updates are limited to staff accounts." icon={<ShieldAlert className="size-5" />} />
         </div>
       </div>
@@ -196,7 +196,7 @@ function UploadForm({ onDone }: { onDone: () => void }) {
   return (
     <div className="space-y-4">
       <FormField label="Firmware files" required group error={errors.files}>
-        <div className="rounded-md border border-dashed border-line bg-[#fafbfd] p-4 text-center">
+        <div className="rounded-md border border-dashed border-line bg-subtle p-4 text-center">
           <div className="flex justify-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
               <Upload className="size-3.5" /> Choose files

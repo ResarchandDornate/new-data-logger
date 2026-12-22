@@ -89,7 +89,7 @@ function fmtMass(kg: number) {
 
 function Impact({ icon: Icon, label, value }: { icon: typeof Leaf; label: string; value: string | null }) {
   return (
-    <div className="rounded-md bg-[#f0f8f1] px-3 py-3">
+    <div className="rounded-md bg-green-50 px-3 py-3">
       <Icon className="size-4 text-green-700" />
       <div className="tnum mt-1.5 text-[16px] font-semibold">{value ?? <Skeleton className="h-5 w-12" />}</div>
       <div className="text-[11.5px] text-muted">{label}</div>
@@ -101,7 +101,7 @@ function StatusBreakdown({ ov }: { ov: Overview | undefined }) {
   const total = ov?.devices_total || 0;
   return (
     <div className="px-4 pb-5">
-      <div className="flex h-3 overflow-hidden rounded-full bg-[#eef0f5]">
+      <div className="flex h-3 overflow-hidden rounded-full bg-chip">
         {ov &&
           STATUS_ORDER.map((s) => {
             const n = ov.status_breakdown[s] ?? 0;

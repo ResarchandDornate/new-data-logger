@@ -63,7 +63,7 @@ export function DataTable<T>({
   const span = cols.length + (renderExpanded ? 1 : 0);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-white shadow-card">
+    <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left" style={{ minWidth }}>
           <thead>
@@ -124,7 +124,7 @@ export function DataTable<T>({
                   const open = expanded.has(k);
                   return (
                     <Fragment key={k}>
-                      <tr className={clsx("group border-t border-line transition-colors hover:bg-[#fafbfd]", open && "bg-[#f7f9fc]", rowClassName?.(row))}>
+                      <tr className={clsx("group border-t border-line transition-colors hover:bg-subtle", open && "bg-subtle", rowClassName?.(row))}>
                         {renderExpanded && (
                           <td className="pl-3">
                             <button type="button" onClick={() => toggle(k)} className="rounded p-1 text-muted hover:bg-canvas" aria-expanded={open} aria-label="Toggle details">
@@ -137,7 +137,7 @@ export function DataTable<T>({
                             key={c.key}
                             className={clsx(
                               "h-[46px] px-3 text-[12.5px] first:pl-4",
-                              c.sticky && "sticky right-0 border-l border-line bg-white group-hover:bg-[#fafbfd]",
+                              c.sticky && "sticky right-0 border-l border-line bg-surface group-hover:bg-subtle",
                               c.className,
                             )}
                           >
@@ -146,7 +146,7 @@ export function DataTable<T>({
                         ))}
                       </tr>
                       {open && renderExpanded && (
-                        <tr className="bg-[#f3f8f7]">
+                        <tr className="bg-subtle">
                           <td colSpan={span} className="border-t border-line px-4 py-4">
                             {renderExpanded(row)}
                           </td>
@@ -193,7 +193,7 @@ export function TableFooter({
         <select
           value={pageSize}
           onChange={(e) => onPageSize(Number(e.target.value))}
-          className="h-7 rounded-full border border-line bg-white px-2 text-[12px] text-ink outline-none focus:border-brand-400"
+          className="h-7 rounded-full border border-line bg-surface px-2 text-[12px] text-ink outline-none focus:border-brand-400"
         >
           {sizes.map((s) => (
             <option key={s} value={s}>
@@ -254,7 +254,7 @@ function PageBtn({ children, active, disabled, onClick, label }: { children: Rea
       aria-current={active ? "page" : undefined}
       className={clsx(
         "grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-[12px] font-medium transition-colors",
-        active ? "bg-brand-500 text-white" : "bg-[#eef0f5] text-ink hover:bg-[#e3e6ee]",
+        active ? "bg-brand-500 text-white" : "bg-chip text-ink hover:bg-chip-hover",
         disabled && "cursor-not-allowed opacity-40",
       )}
     >
@@ -296,12 +296,12 @@ export function ColumnChooser<T>({ columns, hidden, onToggle }: { columns: Colum
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-[12px] font-medium hover:bg-canvas"
+        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium hover:bg-canvas"
       >
         <Columns3 className="size-3.5" /> View
       </button>
       {open && (
-        <div className="absolute right-0 top-9 z-20 w-52 rounded-lg border border-line bg-white p-1 shadow-pop">
+        <div className="absolute right-0 top-9 z-20 w-52 rounded-lg border border-line bg-surface p-1 shadow-pop">
           <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-faint">Columns</div>
           {columns
             .filter((c) => c.hideable !== false && typeof c.header === "string")

@@ -31,7 +31,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   if (status === "authenticated") return <>{children}</>;
 
   return (
-    <div className="grid min-h-screen place-items-center bg-canvas p-6">
+    <div className="grid min-h-viewport place-items-center bg-canvas p-6">
       <div className="flex flex-col items-center gap-4 text-center">
         <Image src="/ornate-logo.png" alt="Ornate Solar" width={150} height={55} className="h-11 w-auto" priority />
         {netError ? (

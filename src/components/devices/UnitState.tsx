@@ -3,7 +3,7 @@ import clsx from "clsx";
 const MAP: Record<string, string> = {
   online: "border-green-200 bg-green-50 text-green-700",
   fault: "border-red-200 bg-red-50 text-red-600",
-  offline: "border-[#e6e8ef] bg-[#f1f2f6] text-muted",
+  offline: "border-line bg-chip text-muted",
 };
 
 /**

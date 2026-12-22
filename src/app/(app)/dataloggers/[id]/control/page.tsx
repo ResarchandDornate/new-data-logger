@@ -83,7 +83,7 @@ export default function ControlTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {!units &&
           Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="space-y-3 rounded-lg border border-line bg-white p-4">
+            <div key={i} className="space-y-3 rounded-lg border border-line bg-surface p-4">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-8 w-full" />
             </div>
@@ -91,7 +91,7 @@ export default function ControlTab() {
         {units?.units.map((u) => {
           const last = cmds?.results.find((c) => c.unit_id === u.unit_id);
           return (
-            <div key={u.unit_id} className="flex flex-col rounded-lg border border-line bg-white p-4 shadow-card">
+            <div key={u.unit_id} className="flex flex-col rounded-lg border border-line bg-surface p-4 shadow-card">
               <div className="flex items-center gap-2">
                 <span className="text-[13px] font-semibold">{u.name}</span>
                 <span className="text-[11.5px] text-faint">#{u.unit_id}</span>

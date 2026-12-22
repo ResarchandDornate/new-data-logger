@@ -10,7 +10,7 @@ export function Avatar({ name, size = "sm", tone = "auto" }: { name: string; siz
       className={clsx(
         "inline-grid shrink-0 place-items-center rounded-full font-semibold",
         SIZES[size],
-        tone === "soft" && "bg-[#eef0f6] text-ink",
+        tone === "soft" && "bg-chip text-ink",
         tone === "brand" && "bg-brand-500 text-white",
       )}
       style={solid ? { background: solid.bg, color: solid.fg } : undefined}

@@ -11,8 +11,14 @@
   --color-brand-600: #dc4a28;
   --color-brand-700: #b73a1d;
 
+  /* semantic surfaces: every component uses these, so the dark theme only swaps values */
   --color-canvas: #f4f5f9;
+  --color-surface: #ffffff;
+  --color-subtle: #fafbfd;
+  --color-chip: #eef0f5;
+  --color-chip-hover: #e3e6ee;
   --color-line: #e7e9f0;
+  --color-line-strong: #d9dce6;
   --color-thead: #e5e9f2;
   --color-ink: #1d2330;
   --color-muted: #6b7280;
@@ -22,6 +28,85 @@
 
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
   --shadow-pop: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.06);
+}
+
+/* ------------------------------------------------------------------ dark theme
+   Set by the Settings page (data-theme on <html>). Tinted badge backgrounds
+   (-50/-100/-200) become translucent, dark text shades (-700/-800/-900) become light. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #111318;
+  --color-surface: #1a1d24;
+  --color-subtle: #1f232b;
+  --color-chip: #262a33;
+  --color-chip-hover: #2f3440;
+  --color-line: #2a2f3a;
+  --color-line-strong: #3a404c;
+  --color-thead: #232833;
+  --color-ink: #e6e8ee;
+  --color-muted: #9aa1ae;
+  --color-faint: #6b7280;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+
+  --color-brand-50: color-mix(in srgb, #f2603f 14%, transparent);
+  --color-brand-100: color-mix(in srgb, #f2603f 22%, transparent);
+  --color-brand-200: color-mix(in srgb, #f2603f 32%, transparent);
+  --color-brand-700: #ff9f82;
+
+  --color-red-50: color-mix(in srgb, #ef4444 14%, transparent);
+  --color-red-100: color-mix(in srgb, #ef4444 22%, transparent);
+  --color-red-200: color-mix(in srgb, #ef4444 32%, transparent);
+  --color-red-700: #fca5a5;
+  --color-red-800: #fca5a5;
+  --color-red-900: #fca5a5;
+
+  --color-orange-50: color-mix(in srgb, #f97316 14%, transparent);
+  --color-orange-100: color-mix(in srgb, #f97316 22%, transparent);
+  --color-orange-200: color-mix(in srgb, #f97316 32%, transparent);
+  --color-orange-700: #fdba74;
+
+  --color-amber-50: color-mix(in srgb, #f59e0b 14%, transparent);
+  --color-amber-100: color-mix(in srgb, #f59e0b 22%, transparent);
+  --color-amber-200: color-mix(in srgb, #f59e0b 32%, transparent);
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+
+  --color-green-50: color-mix(in srgb, #22c55e 14%, transparent);
+  --color-green-100: color-mix(in srgb, #22c55e 22%, transparent);
+  --color-green-200: color-mix(in srgb, #22c55e 32%, transparent);
+  --color-green-700: #86efac;
+  --color-green-800: #86efac;
+
+  --color-emerald-50: color-mix(in srgb, #10b981 14%, transparent);
+  --color-emerald-100: color-mix(in srgb, #10b981 22%, transparent);
+  --color-emerald-700: #6ee7b7;
+
+  --color-blue-50: color-mix(in srgb, #3b82f6 14%, transparent);
+  --color-blue-100: color-mix(in srgb, #3b82f6 22%, transparent);
+  --color-blue-200: color-mix(in srgb, #3b82f6 32%, transparent);
+  --color-blue-700: #93c5fd;
+
+  --color-sky-50: color-mix(in srgb, #0ea5e9 14%, transparent);
+  --color-sky-100: color-mix(in srgb, #0ea5e9 22%, transparent);
+  --color-sky-700: #7dd3fc;
+
+  --color-violet-50: color-mix(in srgb, #8b5cf6 16%, transparent);
+  --color-violet-100: color-mix(in srgb, #8b5cf6 24%, transparent);
+  --color-violet-700: #c4b5fd;
+
+  --color-pink-50: color-mix(in srgb, #ec4899 14%, transparent);
+  --color-pink-100: color-mix(in srgb, #ec4899 22%, transparent);
+}
+
+/* Full-viewport heights that survive the Display size setting: CSS zoom also scales
+   vh, so divide by the zoom factor (set as --zoom on <html> with the zoom itself). */
+@utility h-viewport {
+  height: calc(100vh / var(--zoom, 1));
+}
+@utility min-h-viewport {
+  min-height: calc(100vh / var(--zoom, 1));
 }
 
 html,
@@ -39,12 +124,15 @@ body {
 /* thin scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d5d9e2 transparent;
+  scrollbar-color: var(--color-line-strong) transparent;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.5;
   cursor: pointer;
+}
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
 }
 
 @keyframes pulse-dot {
@@ -57,7 +145,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 @keyframes flash-update {
-  from { background-color: rgb(255 243 239); }
+  from { background-color: var(--color-brand-50); }
   to { background-color: transparent; }
 }
 .flash {

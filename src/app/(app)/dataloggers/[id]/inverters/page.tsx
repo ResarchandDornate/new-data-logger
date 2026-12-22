@@ -113,7 +113,7 @@ function PowerBar({ w, ratedKw }: { w: number | null; ratedKw: number | null }) 
     <span className="flex min-w-[120px] items-center gap-2">
       <span className="tnum w-[68px] whitespace-nowrap">{fmtPower(w)}</span>
       {pct != null && (
-        <span className="h-1.5 w-12 overflow-hidden rounded-full bg-[#eef0f5]" title={`${pct.toFixed(0)}% of rated`}>
+        <span className="h-1.5 w-12 overflow-hidden rounded-full bg-chip" title={`${pct.toFixed(0)}% of rated`}>
           <span className="block h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} />
         </span>
       )}

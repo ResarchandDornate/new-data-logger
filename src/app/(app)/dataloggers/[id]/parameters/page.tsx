@@ -156,7 +156,7 @@ export default function ParametersTab() {
       {keys.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {keys.map((k, i) => (
-            <span key={k} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white py-1 pl-2.5 pr-1.5 text-[12px]">
+            <span key={k} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface py-1 pl-2.5 pr-1.5 text-[12px]">
               <span className="size-2 rounded-full" style={{ background: COLORS[i] }} />
               {META[k]?.label ?? k}
               <button type="button" onClick={() => setKeys(keys.filter((x) => x !== k))} className="rounded-full p-0.5 text-faint hover:bg-canvas hover:text-ink" aria-label={`Remove ${META[k]?.label}`}>

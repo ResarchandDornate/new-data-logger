@@ -35,7 +35,7 @@ export function Toaster() {
       {toasts.map((t) => {
         const Icon = ICON[t.kind];
         return (
-          <div key={t.id} className="pointer-events-auto flex gap-3 rounded-lg border border-line bg-white px-3.5 py-3 shadow-pop">
+          <div key={t.id} className="pointer-events-auto flex gap-3 rounded-lg border border-line bg-surface px-3.5 py-3 shadow-pop">
             <Icon className={clsx("mt-0.5 size-4 shrink-0", COLOR[t.kind])} />
             <div className="min-w-0 flex-1">
               <div className="font-semibold">{t.title}</div>

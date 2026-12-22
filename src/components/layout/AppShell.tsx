@@ -11,9 +11,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-viewport">
       {/* desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[244px] shrink-0 border-r border-line bg-white lg:block">
+      <aside className="sticky top-0 hidden h-viewport w-[244px] shrink-0 border-r border-line bg-surface lg:block">
         <Sidebar />
       </aside>
 
@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[260px] bg-white shadow-pop">
+          <aside className="absolute inset-y-0 left-0 w-[260px] bg-surface shadow-pop">
             <Sidebar />
           </aside>
         </div>

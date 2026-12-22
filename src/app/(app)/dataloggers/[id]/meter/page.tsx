@@ -141,7 +141,7 @@ export default function MeterTab() {
                   <td className="tnum px-3">{fmtNum(latest?.[`power_factor_${ph}`], 3)}</td>
                 </tr>
               ))}
-              <tr className="border-t border-line bg-[#fafbfd] font-medium">
+              <tr className="border-t border-line bg-subtle font-medium">
                 <td className="h-10 pl-4">Total</td>
                 <td className="px-3" />
                 <td className="px-3" />

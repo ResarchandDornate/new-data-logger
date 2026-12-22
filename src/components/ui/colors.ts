@@ -1,14 +1,15 @@
 export { initials } from "@/lib/format";
 
 // Avatar palette: about half solid, half neutral, like the reference UI
+const NEUTRAL = { bg: "var(--color-chip)", fg: "var(--color-ink)" }; // follows the theme
 const AVATAR = [
   { bg: "#ff5a1f", fg: "#fff" },
-  { bg: "#eef0f6", fg: "#1d2330" },
+  NEUTRAL,
   { bg: "#f59e0b", fg: "#fff" },
-  { bg: "#eef0f6", fg: "#1d2330" },
+  NEUTRAL,
   { bg: "#0284c7", fg: "#fff" },
   { bg: "#db2777", fg: "#fff" },
-  { bg: "#eef0f6", fg: "#1d2330" },
+  NEUTRAL,
   { bg: "#16a34a", fg: "#fff" },
 ];
 
@@ -27,7 +28,7 @@ export const TONE_CLASS: Record<Tone, string> = {
   green: "bg-emerald-50 text-emerald-700 border-emerald-100",
   pink: "bg-pink-50 text-pink-600 border-pink-100",
   purple: "bg-violet-50 text-violet-700 border-violet-100",
-  gray: "bg-[#f1f2f6] text-ink border-[#e6e8ef]",
+  gray: "bg-chip text-ink border-line",
   amber: "bg-amber-50 text-amber-700 border-amber-100",
   brand: "bg-brand-50 text-brand-700 border-brand-100",
   sky: "bg-sky-50 text-sky-700 border-sky-100",
