@@ -10,11 +10,12 @@ cp .env.example .env.local     # points at the production Hopewind API
 npm run dev                    # http://localhost:3000
 ```
 
-Sign in with your Hopewind account. The dev server must run on **port 3000**, because `http://localhost:3000` is on the backend's CORS allow-list. A different port or a deployed domain must be added to the backend first; see [Deploying](#deploying).
+Sign in with your Hopewind account. The backend accepts browser requests only from allow-listed origins. Today that means `http://localhost:3000` and `http://localhost:3016`, so run the dev server on one of those ports. If 3000 is taken (`EADDRINUSE`), use `npm run dev:3016`. Any other port, or a deployed domain, must first be added to the backend; see [Deploying](#deploying).
 
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Dev server on :3000 |
+| `npm run dev:3016` | Dev server on :3016 (also allow-listed), for when :3000 is busy |
 | `npm run build` / `npm start` | Production build / serve on :3000 |
 | `npm run typecheck` | TypeScript check |
 
