@@ -31,8 +31,9 @@ export function useUnits(id: number) {
 export const recentReadingsKey = (id: number) => `/devices/readings/${qs({ device: id, range: "1h", page_size: 500 })}`;
 
 /**
- * Display state per inverter (unit_id -> presence), applying the 20-minute rule:
- * an inverter sending 0 W stays Online until it has been at 0 W for 20 minutes.
+ * Display state per inverter (unit_id -> presence), applying the shared grace rule
+ * (online_grace_minutes from units/, default 25): an inverter sending 0 W stays Online
+ * until it has been at 0 W for the whole grace window.
  * One request covers all inverters of the logger; re-evaluated every minute.
  */
 export function useUnitPresence(id: number) {
@@ -53,7 +54,7 @@ export function useUnitPresence(id: number) {
       list.push(r);
       byUnit.set(r.inverter_id, list);
     }
-    for (const u of units.units) map.set(u.unit_id, deriveUnitPresence(u, byUnit.get(u.unit_id) ?? [], now, heardAt, status === "unsynced"));
+    for (const u of units.units) map.set(u.unit_id, deriveUnitPresence(u, byUnit.get(u.unit_id) ?? [], now, heardAt, status === "unsynced", units.online_grace_minutes ?? device?.online_grace_minutes));
     return map;
-  }, [units, recent, status, heardAt, tick]);
+  }, [units, recent, status, heardAt, tick, device?.online_grace_minutes]);
 }

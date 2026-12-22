@@ -7,7 +7,7 @@ const MAP: Record<string, string> = {
 };
 
 /**
- * Inverter state badge. Pass the presence from useUnitPresence() (20-minute rule);
+ * Inverter state badge. Pass the presence from useUnitPresence() (shared 25-minute grace rule);
  * falls back to the backend's units/ state while recent readings are loading.
  */
 export function UnitState({ state, reason }: { state: string; reason?: string | null }) {

@@ -66,6 +66,8 @@ export interface Device {
   link_state_since: IsoTime | null;
   link_path: string | null;
   poll_interval_s: number | null;
+  /** backend DEVICE_ONLINE_GRACE_MINUTES (25); use graceMinutes() from lib/status */
+  online_grace_minutes?: number;
   units_configured: number | null;
   units_answering: number | null;
   created_at: IsoTime;
@@ -77,6 +79,8 @@ export interface Overview {
   devices_online: number;
   devices_offline: number;
   status_breakdown: Partial<Record<DeviceStatus, number>>;
+  /** backend DEVICE_ONLINE_GRACE_MINUTES (25); use graceMinutes() from lib/status */
+  online_grace_minutes?: number;
   co2_avoided_kg: number;
   coal_saved_kg: number;
   trees_equivalent: number;
@@ -93,6 +97,8 @@ export interface FleetSummaryRow {
   unit_count: number;
   units_online: number;
   units_faulted: number;
+  /** backend DEVICE_ONLINE_GRACE_MINUTES (25); use graceMinutes() from lib/status */
+  online_grace_minutes?: number;
   power: number | null;
   today_energy_kwh: number | null;
   last_seen: IsoTime | null;
@@ -152,6 +158,8 @@ export interface SiteSummary {
   unit_count: number;
   units_online: number;
   units_faulted: number;
+  /** backend DEVICE_ONLINE_GRACE_MINUTES (25); use graceMinutes() from lib/status */
+  online_grace_minutes?: number;
   power: number | null;
   total_dc_power: number | null;
   reactive_power: number | null;
@@ -203,6 +211,8 @@ export interface InverterUnit {
   configured: boolean;
   reading_count: number;
   is_online: boolean;
+  /** newest LIVE reading with power > 0 (backend 0 W rule ages from this); absent on old backends */
+  last_generating_at?: IsoTime | null;
   latest: UnitLatest | null;
 }
 export interface UnitsResponse {
@@ -210,6 +220,8 @@ export interface UnitsResponse {
   serial_number: string;
   unit_count: number;
   units_online: number;
+  /** backend DEVICE_ONLINE_GRACE_MINUTES (25); use graceMinutes() from lib/status */
+  online_grace_minutes?: number;
   units: InverterUnit[];
 }
 
@@ -366,6 +378,10 @@ export interface LivePayload {
   grid_connected: boolean | null;
   hw_fault: boolean | null;
   status: DeviceStatus;
+  is_online?: boolean;
+  online_grace_minutes?: number;
+  /** server ARRIVAL time of this logger's data (last_ingest_at); null = never. Absent on old backends. */
+  last_heard_at?: IsoTime | null;
   timestamp: IsoTime | null;
   capacity: Dec;
   efficiency: Dec;

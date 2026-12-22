@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { mutate } from "swr";
 import type { LivePayload } from "@/lib/types";
+import { toMs } from "@/lib/format";
 
 /**
  * The socket pushes one reading per logger (NOT a site total). So we:
@@ -13,7 +14,11 @@ import type { LivePayload } from "@/lib/types";
  */
 
 export interface LiveDevice extends LivePayload {
-  /** when THIS browser received a real_time_update for the logger */
+  /**
+   * when the SERVER last received data from this logger (row.last_heard_at = last_ingest_at).
+   * The push is fleet-wide (any logger's batch re-sends every row), so the browser's receipt
+   * time says nothing about THIS logger; it is used only when an old backend omits the field.
+   */
   heardAt: number | null;
 }
 
@@ -36,7 +41,11 @@ export function pushLive(rows: LivePayload[], kind: "latest_data" | "real_time_u
   const prev = useLive.getState().devices;
   for (const r of rows) {
     if (r?.device_id == null) continue;
-    pending.set(r.device_id, { ...r, heardAt: kind === "real_time_update" ? now : (pending.get(r.device_id)?.heardAt ?? prev[r.device_id]?.heardAt ?? null) });
+    const before = pending.get(r.device_id)?.heardAt ?? prev[r.device_id]?.heardAt ?? null;
+    let heardAt: number | null;
+    if ("last_heard_at" in r) heardAt = toMs(r.last_heard_at) ?? before; // server time, per logger
+    else heardAt = kind === "real_time_update" ? now : before; // legacy backend without the field
+    pending.set(r.device_id, { ...r, heardAt });
   }
   if (!flushTimer)
     flushTimer = setTimeout(() => {
@@ -89,7 +98,7 @@ function invalidate(ids: number[]) {
     if (!watched.has(id)) continue;
     throttle(`dev:${id}`, DEVICE_MS, () => {
       const p = `/devices/devices/${id}/`;
-      const recent = `/devices/readings/?device=${id}&range=1h`; // inverter 20-minute presence rule
+      const recent = `/devices/readings/?device=${id}&range=1h`; // inverter presence rule (shared grace window)
       mutate((k) => isKey(k) && (k === p || k.startsWith(`${p}site-summary/`) || k.startsWith(`${p}units/`) || k.startsWith(`${p}status/`) || k.startsWith(recent)));
     });
   }

@@ -2,8 +2,8 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { socket, type SocketState } from "./socket";
-import { useLive, watchDevice } from "./store";
-import { statusOf } from "@/lib/status";
+import { useLive, watchDevice, type LiveDevice } from "./store";
+import { effectiveStatus, isOnlineStatus, statusOf } from "@/lib/status";
 import { toMs } from "@/lib/format";
 import type { Device, DeviceStatus } from "@/lib/types";
 
@@ -25,12 +25,33 @@ export function useWatchDevice(id: number | null) {
   useEffect(() => (id ? watchDevice(id) : undefined), [id]);
 }
 
-/** Freshest status + "last heard" for a logger, merging the REST row with socket pushes. */
-export function useDeviceStatus(device: Pick<Device, "id" | "status" | "last_heard_at"> | undefined | null): { status: DeviceStatus; heardAt: number | null } {
-  const live = useLive((s) => (device ? s.devices[device.id] : undefined));
+type StatusDevice = Pick<Device, "id" | "status" | "last_heard_at"> & Partial<Pick<Device, "link_state" | "poll_interval_s" | "online_grace_minutes">>;
+
+/**
+ * Pure resolver behind useDeviceStatus (usable in lists/pickers that can't call a hook per row):
+ *  1. take whichever of the REST row / socket push is NEWER by the SERVER's per-logger arrival
+ *     time (REST last_heard_at vs socket row last_heard_at; both are last_ingest_at),
+ *  2. age it with effectiveStatus() so an online state older than the grace window (25 min)
+ *     shows stale/offline between polls. Never turns not-online into online.
+ */
+export function resolveDeviceStatus(device: StatusDevice | undefined | null, live: LiveDevice | undefined, now: number): { status: DeviceStatus; heardAt: number | null; online: boolean } {
   const restHeard = toMs(device?.last_heard_at);
-  const heard = Math.max(restHeard ?? 0, live?.heardAt ?? 0) || null;
-  return { status: statusOf(live?.status ?? device?.status), heardAt: heard };
+  const socketHeard = live?.heardAt ?? null;
+  // a socket push only wins when it is strictly newer than what REST already knows
+  const useSocket = live != null && socketHeard != null && socketHeard > (restHeard ?? 0);
+  const raw = useSocket ? live.status : device?.status;
+  const heard = (useSocket ? socketHeard : restHeard) ?? null;
+  const status = device
+    ? effectiveStatus({ status: raw, heardAt: heard, linkState: device.link_state, graceMin: device.online_grace_minutes, pollIntervalS: device.poll_interval_s }, now || Date.now())
+    : statusOf(raw);
+  return { status, heardAt: heard, online: isOnlineStatus(status) };
+}
+
+/** THE status of a logger, identical on every page at the same moment (see resolveDeviceStatus). */
+export function useDeviceStatus(device: StatusDevice | undefined | null): { status: DeviceStatus; heardAt: number | null; online: boolean } {
+  const live = useLive((s) => (device ? s.devices[device.id] : undefined));
+  const now = useNow(15_000);
+  return resolveDeviceStatus(device, live, now);
 }
 
 export function useNow(ms = 1000) {

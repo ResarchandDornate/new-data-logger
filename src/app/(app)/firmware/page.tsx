@@ -14,6 +14,9 @@ import { ApiError, apiPost, fetchAllPages, useApi } from "@/lib/api";
 import { useIsStaff } from "@/lib/auth";
 import { downloadAuthed } from "@/lib/download";
 import { fmtBytes, fmtDateTime } from "@/lib/format";
+import { resolveDeviceStatus, useNow } from "@/lib/realtime/hooks";
+import { useLive } from "@/lib/realtime/store";
+import { STATUS } from "@/lib/status";
 import useSWR from "swr";
 import type { Device, OtaCampaign, OtaRelease } from "@/lib/types";
 
@@ -294,6 +297,9 @@ function CampaignForm({ initialRelease, onCancel, onCreated }: { initialRelease?
   // the device picker needs every logger; devices/ pages are fixed at 100, so follow `next`
   const { data: devices, isLoading: loadingDevices } = useSWR<Device[]>("all-devices", () => fetchAllPages<Device>("/devices/devices/?ordering=name", 50), { revalidateOnFocus: false });
   const [release, setRelease] = useState<string[]>(initialRelease ? [String(initialRelease.id)] : []);
+  // same status as every other page: newer of REST/socket, aged by the shared grace window
+  const now = useNow(15_000);
+  const liveDevices = useLive((s) => s.devices);
   const [all, setAll] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [name, setName] = useState("");
@@ -351,7 +357,7 @@ function CampaignForm({ initialRelease, onCancel, onCreated }: { initialRelease?
           </label>
           {!all && (
             <MultiSelect
-              options={(devices ?? []).map((d) => ({ value: String(d.id), label: `${d.name}`, hint: `${d.serial_number} · ${d.firmware_reported ?? "?"}` }))}
+              options={(devices ?? []).map((d) => ({ value: String(d.id), label: `${d.name}`, hint: `${d.serial_number} · ${d.firmware_reported ?? "?"} · ${STATUS[resolveDeviceStatus(d, liveDevices[d.id], now).status].label}` }))}
               value={picked}
               onChange={setPicked}
               placeholder={loadingDevices ? "Loading dataloggers…" : "Search and pick dataloggers"}

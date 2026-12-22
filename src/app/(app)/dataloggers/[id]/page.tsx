@@ -9,7 +9,8 @@ import { PowerGauge } from "@/components/charts/PowerGauge";
 import { EnergySummaryCard, GenerationCard } from "@/components/charts/cards";
 import { useDeviceStatus, useNow, usePollMs } from "@/lib/realtime/hooks";
 import { DASH, energyParts, fmtAgo, fmtDate, fmtDateTime, fmtNum, fmtPower, num, powerParts } from "@/lib/format";
-import { OFFLINE_AFTER_MIN } from "@/lib/unitPresence";
+import { countUnitsOnline } from "@/lib/unitPresence";
+import { graceMinutes } from "@/lib/status";
 import { useDevice, useDeviceId, useSiteSummary, useUnitPresence, useUnits } from "./data";
 
 const Unit = ({ children }: { children: React.ReactNode }) => <span className="text-[12px] font-medium text-muted">{children}</span>;
@@ -22,8 +23,9 @@ export default function DataloggerDetails() {
   const { data: units } = useUnits(id);
   const presence = useUnitPresence(id);
   const { heardAt } = useDeviceStatus(device);
-  // 20-minute rule: inverters at 0 W count as online until 20 min of continuous zero
-  const unitsOnline = units ? units.units.filter((u) => (presence.get(u.unit_id)?.state ?? u.state) === "online").length : site?.units_online;
+  // shared grace rule: inverters at 0 W count as online until the grace window (25 min) of continuous zero
+  const unitsOnline = units ? countUnitsOnline(units.units, presence) : site?.units_online;
+  const grace = graceMinutes(units?.online_grace_minutes ?? site?.online_grace_minutes ?? device?.online_grace_minutes);
   const unitsTotal = units?.unit_count ?? site?.unit_count;
   const now = useNow(5000);
 
@@ -64,7 +66,7 @@ export default function DataloggerDetails() {
           loading={!site && !units}
           value={<>{unitsOnline ?? DASH} <Unit>/ {unitsTotal ?? DASH}</Unit></>}
           label="Inverters Online"
-          sub={site?.units_faulted ? `${site.units_faulted} faulted` : `offline after ${OFFLINE_AFTER_MIN} min at 0 W`}
+          sub={site?.units_faulted ? `${site.units_faulted} faulted` : `offline after ${grace} min at 0 W`}
           icon={Cpu}
           color={TILE.pink}
         />

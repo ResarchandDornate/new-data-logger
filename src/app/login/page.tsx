@@ -89,78 +89,64 @@ function Login() {
   }[step];
 
   return (
-    <div className="grid min-h-viewport bg-canvas lg:grid-cols-[minmax(0,1.15fr)_minmax(440px,1fr)]">
-      {/* ------------------------------------------------ product panel */}
-      <aside className="relative hidden overflow-hidden bg-[#152230] text-white lg:flex lg:flex-col">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_20%,rgba(242,140,40,.22),transparent_55%),radial-gradient(ellipse_at_10%_95%,rgba(31,157,85,.14),transparent_50%)]" />
-        <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:44px_44px]" />
+    <div className="relative flex min-h-viewport flex-col overflow-hidden bg-[#f6f7fa] text-ink">
+      {/* one light background for the whole page: soft brand tints + faint grid */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_10%,rgba(242,140,40,.10),transparent_50%),radial-gradient(ellipse_at_90%_90%,rgba(31,157,85,.08),transparent_50%)]" />
+      <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgba(20,34,48,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(20,34,48,.05)_1px,transparent_1px)] [background-size:44px_44px]" />
 
-        <header className="relative flex items-center justify-between px-12 pt-10 [@media(max-height:820px)]:pt-6">
-          <span className="rounded-lg bg-white px-3 py-2 shadow-sm">
-            <Image src="/ornate-logo.png" alt="Ornate Solar" width={150} height={55} className="h-9 w-auto" priority />
-          </span>
-          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/55">Remote Monitoring System</span>
-        </header>
+      <header className="relative mx-auto flex w-full max-w-[1120px] items-center justify-between px-6 pt-7 sm:px-10">
+        <Image src="/ornate-logo.png" alt="Ornate Solar" width={150} height={55} className="h-9 w-auto lg:invisible" priority />
+        <span className="hidden text-[11px] font-medium uppercase tracking-[0.18em] text-faint sm:block">Remote Monitoring System</span>
+      </header>
 
-        {/* compacts on short laptop screens (e.g. 1366×768) so nothing is cut off */}
-        <div className="relative flex flex-1 flex-col justify-center gap-7 px-12 py-8 [@media(max-height:820px)]:gap-4 [@media(max-height:820px)]:py-4">
-          <div>
-            <span className="mb-4 block h-1 w-14 rounded-full bg-[#f28c28] [@media(max-height:820px)]:mb-3" />
-            <h1 className="max-w-xl text-[34px] font-semibold leading-[1.15] tracking-[-0.02em] [@media(max-height:820px)]:text-[28px]">Solar Datalogger</h1>
-            <p className="mt-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f6a04d]">Flexible inverter connectivity · Remote monitoring</p>
-            <p className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-white/70 [@media(max-height:820px)]:hidden">
-              A compact gateway that collects inverter operating data, buffers readings locally and forwards them to this portal in real time.
-            </p>
-          </div>
+      <main className="relative flex flex-1 items-center px-6 py-8 sm:px-10">
+        <div className="mx-auto grid w-full max-w-[1120px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_420px] xl:gap-14">
+          {/* ------------------------------------------------ product */}
+          <section className="hidden lg:block">
+            <Image src="/ornate-logo.png" alt="Ornate Solar" width={150} height={55} className="mb-4 h-11 w-auto [@media(max-height:820px)]:mb-3 [@media(max-height:820px)]:h-9" priority />
+            <span className="mb-3 block h-1 w-12 rounded-full bg-[#f28c28]" />
+            <h1 className="text-[32px] font-semibold leading-[1.15] tracking-[-0.02em] [@media(max-height:820px)]:text-[27px]">Solar Datalogger</h1>
+            <p className="mt-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#e07a17]">Flexible inverter connectivity · Remote monitoring</p>
 
-          {/* frame colour matches the studio backdrop of the photo, so object-contain shows the whole device without visible edges */}
-          <figure className="relative max-w-[640px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#f2f5fa] to-[#eceef5] shadow-[0_30px_60px_-20px_rgba(0,0,0,.55)] ring-1 ring-white/10">
-            <div className="relative h-[clamp(170px,36vh,360px)] [@media(max-height:820px)]:h-[clamp(150px,30vh,260px)]">
-              <Image
-                src="/login/datalogger.webp"
-                alt="Ornate Solar datalogger with Ethernet, USB-C and RS485 (A/B/G) terminals"
-                fill
-                sizes="(min-width: 1024px) 640px, 100vw"
-                className="object-contain [mask-image:linear-gradient(90deg,transparent,black_14%,black_86%,transparent)]"
-                priority
-              />
-            </div>
-            <figcaption className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-[#152230]/85 px-3 py-1 text-[11px] font-medium text-white backdrop-blur">
-              <span className="size-1.5 rounded-full bg-green-400" />
-              RS485 · Ethernet · Wi-Fi → MQTT cloud
-            </figcaption>
-          </figure>
+            {/* frame colour matches the studio backdrop of the photo, so the whole device shows without visible edges */}
+            <figure className="relative mt-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#f2f5fa] to-[#eceef5] shadow-[0_20px_45px_-25px_rgba(20,34,48,.45)] ring-1 ring-black/5">
+              <div className="relative h-[clamp(170px,34vh,340px)] [@media(max-height:820px)]:h-[clamp(150px,28vh,240px)]">
+                <Image
+                  src="/login/datalogger.webp"
+                  alt="Ornate Solar datalogger with Ethernet, USB-C and RS485 (A/B/G) terminals"
+                  fill
+                  sizes="(min-width: 1024px) 640px, 100vw"
+                  className="object-contain [mask-image:linear-gradient(90deg,transparent,black_14%,black_86%,transparent)]"
+                  priority
+                />
+              </div>
+              <figcaption className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-ink shadow-sm ring-1 ring-black/5 backdrop-blur">
+                <span className="size-1.5 rounded-full bg-green-500" />
+                RS485 · Ethernet · Wi-Fi → MQTT cloud
+              </figcaption>
+            </figure>
 
-          <ul className="grid max-w-[640px] grid-cols-2 gap-3">
-            {CAPABILITIES.map((c) => (
-              <li key={c.title} className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 [@media(max-height:820px)]:py-2.5">
-                <span className={clsx("mt-0.5 w-1 shrink-0 self-stretch rounded-full", c.accent)} />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[13px] font-semibold">
-                    <c.icon className="size-3.5 text-white/60" />
-                    {c.title}
+            <ul className="mt-4 grid grid-cols-2 gap-3">
+              {CAPABILITIES.map((c) => (
+                <li key={c.title} className="flex gap-3 rounded-xl border border-black/[0.06] bg-white/80 px-4 py-3 shadow-sm [@media(max-height:820px)]:py-2.5">
+                  <span className={clsx("mt-0.5 w-1 shrink-0 self-stretch rounded-full", c.accent)} />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[13px] font-semibold">
+                      <c.icon className="size-3.5 text-faint" />
+                      {c.title}
+                    </div>
+                    <p className="mt-0.5 text-[12px] leading-snug text-muted">{c.text}</p>
                   </div>
-                  <p className="mt-0.5 text-[12px] leading-snug text-white/60">{c.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <footer className="relative flex items-center justify-between gap-4 border-t border-white/10 px-12 py-5 text-[11.5px] text-white/45">
-          <span>RS485 (Modbus RTU) · Ethernet (Modbus TCP) · Wi-Fi · MQTT cloud uplink</span>
-          <span className="shrink-0">© {new Date().getFullYear()} Ornate Solar</span>
-        </footer>
-      </aside>
-
-      {/* ------------------------------------------------ sign-in */}
-      <main className="flex flex-col px-6 py-8 sm:px-10">
-        <div className="flex flex-1 items-center justify-center">
-          <form onSubmit={submit} className="w-full max-w-[400px]">
+          {/* ------------------------------------------------ sign-in */}
+          <form onSubmit={submit} className="mx-auto w-full max-w-[420px] rounded-2xl border border-black/[0.06] bg-white p-7 shadow-[0_24px_50px_-28px_rgba(20,34,48,.35)] sm:p-8">
             {/* compact product banner on small screens */}
-            <div className="mb-8 lg:hidden">
-              <Image src="/ornate-logo.png" alt="Ornate Solar" width={150} height={55} className="h-10 w-auto" priority />
-              <div className="relative mt-5 h-40 overflow-hidden rounded-xl bg-gradient-to-br from-[#f2f5fa] to-[#eceef5] ring-1 ring-line">
+            <div className="mb-7 lg:hidden">
+              <div className="relative h-40 overflow-hidden rounded-xl bg-gradient-to-br from-[#f2f5fa] to-[#eceef5] ring-1 ring-line">
                 <Image src="/login/datalogger.webp" alt="Ornate Solar datalogger" fill sizes="400px" className="object-contain [mask-image:linear-gradient(90deg,transparent,black_14%,black_86%,transparent)]" priority />
               </div>
             </div>
@@ -272,8 +258,12 @@ function Login() {
             </div>
           </form>
         </div>
-        <footer className="pt-6 text-center text-[11.5px] text-faint lg:hidden">© {new Date().getFullYear()} Ornate Solar · Remote Monitoring System</footer>
       </main>
+
+      <footer className="relative mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-2 px-6 pb-6 text-[11.5px] text-faint sm:px-10">
+        <span className="hidden lg:inline">RS485 (Modbus RTU) · Ethernet (Modbus TCP) · Wi-Fi · MQTT cloud uplink</span>
+        <span>© {new Date().getFullYear()} Ornate Solar · Remote Monitoring System</span>
+      </footer>
     </div>
   );
 }
