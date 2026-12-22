@@ -4,6 +4,8 @@ import clsx from "clsx";
 import { forwardRef } from "react";
 import { Inbox, LoaderCircle, Search, X } from "lucide-react";
 import { TONE_CLASS, type Tone } from "./colors";
+import { STATUS } from "@/lib/status";
+import type { DeviceStatus } from "@/lib/types";
 
 // ------------------------------------------------------------------ Badge
 export function Badge({ tone = "gray", children, className }: { tone?: Tone; children: React.ReactNode; className?: string }) {
@@ -51,7 +53,7 @@ export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
         type="button"
         disabled={disabled || loading}
         className={clsx(
-          "inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:cursor-not-allowed",
+          "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:cursor-not-allowed",
           size === "sm" ? "h-7 px-2.5 text-[12px]" : "h-8 px-3 text-[12.5px]",
           BTN[variant],
           className,
@@ -117,7 +119,7 @@ export function EmptyState({ title = "No Data Available", hint, icon }: { title?
 export function ErrorBanner({ error, onRetry }: { error: Error; onRetry?: () => void }) {
   return (
     <div className="flex items-center gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-[12.5px] text-red-700">
-      <span className="flex-1">{error.message}. Is the mock server running (<code>npm run mock</code>)?</span>
+      <span className="flex-1">{error.message}</span>
       {onRetry && (
         <Button size="sm" variant="secondary" onClick={onRetry}>
           Retry
@@ -145,25 +147,22 @@ export function PageHeader({ title, actions, children }: { title: React.ReactNod
 }
 
 // ------------------------------------------------------------------ Status
-export function StatusPill({ online }: { online: boolean }) {
+export function StatusPill({ status }: { status: DeviceStatus }) {
+  const ui = STATUS[status];
   return (
-    <span
-      className={clsx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2 py-[1px] text-[11px] font-medium",
-        online ? "border-green-200 bg-green-50 text-green-700" : "border-red-200 bg-red-50 text-red-600",
-      )}
-    >
-      <span className={clsx("size-1.5 rounded-full", online ? "bg-green-500 live-dot" : "bg-red-500")} />
-      {online ? "Online" : "Offline"}
+    <span className={clsx("inline-flex items-center gap-1.5 rounded-full border px-2 py-[1px] text-[11px] font-medium", ui.pill)} title={ui.hint}>
+      <span className={clsx("size-1.5 rounded-full", ui.dot, status === "live" && "live-dot")} />
+      {ui.label}
     </span>
   );
 }
 
-export function StatusDot({ online, faults }: { online: boolean; faults?: number }) {
+export function StatusDot({ status, faults }: { status: DeviceStatus; faults?: number }) {
+  const ui = STATUS[status];
   return (
     <span
-      className={clsx("inline-block size-2.5 rounded-full", online ? (faults ? "bg-amber-400" : "bg-green-500") : "bg-[#ff4d1f]")}
-      title={online ? (faults ? "Online, active fault" : "Online") : "Offline"}
+      className={clsx("inline-block size-2.5 rounded-full", faults && status === "live" ? "bg-amber-400" : ui.dot)}
+      title={faults ? `${ui.label}, ${faults} faulted inverter${faults > 1 ? "s" : ""}` : `${ui.label}: ${ui.hint}`}
     />
   );
 }

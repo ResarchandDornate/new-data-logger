@@ -1,114 +1,118 @@
-# new-data-logger: Ornate Solar Fleet Monitor
+# new-data-logger: Ornate Solar × Hopewind Monitor
 
-Next.js dashboard for monitoring Ornate Solar inverters and their data loggers in real time. It is built to handle **thousands of devices** through one shared WebSocket.
+Next.js frontend for the **Hopewind** datalogger and inverter monitoring backend (`https://hopewind-api.unityess.cloud`). The layout follows the reference dashboard (sidebar, stat cards, Insights pages) with Ornate Solar branding. It is designed to stay fast with **1,000+ dataloggers**.
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local   # already points at the mock server
-npm run dev                  # starts Next.js (:3000) + mock backend (:8080) together
+cp .env.example .env.local     # points at the production Hopewind API
+npm run dev                    # http://localhost:3000
 ```
 
-Open http://localhost:3000.
+Sign in with your Hopewind account. The dev server must run on **port 3000**, because `http://localhost:3000` is on the backend's CORS allow-list. A different port or a deployed domain must be added to the backend first; see [Deploying](#deploying).
 
 | Script | What it does |
 | --- | --- |
-| `npm run dev` | Next.js dev server + mock backend (REST + WebSocket) |
-| `npm run dev:web` | Next.js only (use with your real backend) |
-| `npm run mock` | Mock backend only |
-| `npm run build` / `npm start` | Production build / serve |
+| `npm run dev` | Dev server on :3000 |
+| `npm run build` / `npm start` | Production build / serve on :3000 |
 | `npm run typecheck` | TypeScript check |
 
-Mock backend options:
+## Screens → endpoints
 
-```bash
-UNITS=5000 npm run mock        # simulate a bigger fleet (default 1200)
-SIM_CLOCK=real npm run mock    # follow the real sun (0 W at night); default "demo" keeps producing
-```
+| Screen | Route | Hopewind endpoints |
+| --- | --- | --- |
+| Sign in, OTP, forgot password | `/login` | `auth/signin/`, `auth/verify-otp/`, `auth/send-otp/`, `auth/reset-password/` |
+| Session restore | every page | `auth/me/`; `token/refresh/` on 401 |
+| Dashboard | `/dashboard` | `overview/`, `generation/`, `energy_summary/`, `comparison/` |
+| Dataloggers list | `/dataloggers` | `devices/` (search, ordering, manufacturer filter, 100/page) + `fleet-summary/` |
+| New datalogger | modal on the list | `POST devices/` |
+| Logger Insights: Details | `/dataloggers/[id]` | `devices/{id}/`, `site-summary/`, `units/`, `generation/?device=`, `energy_summary/?device=` |
+| Inverters (+ rename) | `/dataloggers/[id]/inverters` | `units/`, `PATCH units/{n}/rename/` |
+| Single inverter | `/dataloggers/[id]/inverters/[n]` | `units/`, `readings/?device&inverter_id` (strings, MPPT, per-phase), `generation/`, `energy_summary/` |
+| Parameters (mixed chart, CSV) | `/dataloggers/[id]/parameters` | `readings/?device&inverter_id&date` or `start/end`, `interval=15`, `page_size=5000` |
+| Energy meter | `/dataloggers/[id]/meter` | `meter/?range=` |
+| Setup and Control (staff) | `/dataloggers/[id]/control` | `POST units/{n}/command/` (start / shutdown / reset), `commands/` |
+| Logger alerts | `/dataloggers/[id]/alerts` | `site-summary/` (active), `faults/` (history, filtered) |
+| Logger settings / hide | `/dataloggers/[id]/settings` | `PATCH devices/{id}/` (incl. `is_hidden`) |
+| Alerts | `/alerts` | `faults/?limit=` |
+| Manufacturers | `/manufacturers` | `manufacturers/` list, `POST`, `PATCH` |
+| Users | `/iam/users` | `auth/fetch-user/?role=` (read-only) |
+| Firmware OTA (staff) | `/firmware`, `/firmware/campaigns/[id]` | `ota/releases/` (+ multipart upload, downloads), `ota/campaigns/` (+ pause / resume / cancel / retry-failed, job events) |
 
-## Screens
+Staff-only screens (inverter control, firmware) are hidden unless `auth/me/` returns `is_staff: true`. The backend enforces this as well.
 
-| Route | Screen |
-| --- | --- |
-| `/dashboard` | Overall statistics (units, connected/disconnected, sites, agencies, users, roles, zones) + live fleet generation, utilisation and zone connectivity |
-| `/iam/users` | User management: search, role/zone filters, create / edit / delete |
-| `/iam/roles` | Roles and permission matrix |
-| `/zones` | Zone summary with live online ratio and power |
-| `/agencies` | Distributors / EPCs: search, sort, create / edit / delete |
-| `/inverters`, `/inverters/[id]` | Inverter models and their readable/writable Modbus parameter definitions (expandable rows) |
-| `/sites` | Sites with zone filter and map links |
-| `/units` | All units: live status, power / capacity, today's energy, last update |
-| `/units/[id]` | Unit insights: KPIs, power gauge, today's power curve, monthly energy |
-| `/units/[id]/parameters` | Up to 3 parameters on a mixed multi-axis chart, single date or date range |
-| `/units/[id]/setup` | Setup & control: send writable parameters to the device over the socket, with ack/timeout |
-| `/units/[id]/alerts`, `/alerts` | Alerts with event type, date range and read-status filters; live "new alerts" banner |
-| `/audit-logs` | Audit trail of user activity |
+## How the API rules are handled
 
-## Real-time architecture
+- **Trailing slash:** every path in the code ends in `/` before the query string.
+- **Decimal strings:** `devices/` and `readings/` return `"7623.00"`. Values go through `num()` in `src/lib/format.ts`.
+- **`null` is "not reported", not zero:** it is shown as `—`. Charts break the line rather than drawing a 0.
+- **Timestamps:** both IST `+05:30` and UTC `Z` are parsed by offset and displayed in the viewer's local time.
+- **Pagination:** `devices/` is fixed at 100 per page, so the table pages on the server. The OTA device picker follows `next` to load every logger.
+- **Rollups:** site power and energy come from `fleet-summary/` and `site-summary/`, which sum over inverters. The app never re-aggregates raw readings.
+- **Hidden loggers:** the backend never deletes a logger; Settings hides it via `is_hidden`.
+- **Broken `hourly_energy/`:** not used. Charts use `generation/` and `energy_summary/` instead.
+- **Inverter commands:** a confirm dialog before every command, plus typing the inverter name for Shutdown. The request sends `confirm: true`. 400/403/404/409/502/503 are each explained in plain words. History is polled every 2 s while a command is pending.
 
-```
-data loggers ──► backend ──(coalesce per tick)──► ONE WebSocket per browser ──► batched store ──► per-cell re-render
-```
+## Auth
 
-**Why it stays fast with 1,000+ (or 100,000) devices:**
+`src/lib/auth-tokens.ts`, `src/lib/auth.ts`, `src/lib/api.ts`
 
-1. **Subscribe only to what is on screen.** The Units list fetches a page over REST (server-side search / filter / sort / pagination), then subscribes to `unit-summary:<id>` for just the visible 20–200 rows. Traffic depends on the page size, not on the fleet size.
-2. **One shared socket, ref-counted topics.** `src/lib/realtime/client.ts` diffs the topics the app wants against the topics the server has, so 100 row subscriptions become one `subscribe` frame. React StrictMode double-mounts cost nothing on the wire.
-3. **Server-side coalescing.** Each tick, the backend sends one batched message per client containing every changed unit. Slow clients (`bufferedAmount` > 2 MB) skip frames instead of buffering without limit. The state is "latest wins", so the next report catches them up.
-4. **Client-side batching.** `src/lib/realtime/store.ts` buffers events and applies them at most every 250 ms in one Zustand update.
-5. **Fine-grained rendering.** Live table cells (`LiveDot`, `LivePower`, …) select their own unit from the store. One unit's report re-renders only its own few cells.
-6. **Aggregates come from the server.** Dashboard numbers (`stats` topic, every 2 s) are computed by the backend. The browser never has to hold the whole fleet.
-7. **Resilience.** The client reconnects with exponential backoff and jitter, plus an immediate retry when the network returns or the tab becomes visible. An app-level heartbeat detects half-open sockets. After a reconnect it re-subscribes automatically and the server replies with a fresh snapshot. The topbar shows the connection state.
+- Tokens are stored in `localStorage` (`hw_access`, `hw_refresh`), as the reference client does.
+- Every request sends `Authorization: Bearer <access>`.
+- On a **401**, the client calls `token/refresh/` once and retries the request. Refresh is **single-flight**: the backend rotates and blacklists refresh tokens, so ten parallel 401s must not trigger ten refresh calls.
+- If the refresh fails, the user is sent to `/login?next=…&reason=expired`.
 
-### WebSocket protocol (`/ws`)
+## Real-time with 1,000+ dataloggers
 
-Client → server
+`src/lib/realtime/`
 
-```jsonc
-{ "type": "subscribe",   "topics": ["stats", "alerts", "unit-summary:OS26100001", "unit:OS26100001"] }
-{ "type": "unsubscribe", "topics": ["unit-summary:OS26100001"] }
-{ "type": "ping" }
-{ "type": "command", "reqId": "r1", "unitId": "OS26100001", "key": "active-power-limit", "value": 80 }
-```
+The socket (`wss://…/ws/devices/data/?token=<access>`) pushes **one reading per logger, not a site total**. The app therefore uses it as the backend guide recommends:
 
-Server → client
+1. **Status.** Each push updates that logger's status dot and "last heard" time immediately, batched into one state update every 300 ms.
+2. **Change signal.** Each push triggers a re-fetch of the rollup endpoints, throttled:
+   - `overview/`, `fleet-summary/` and `faults/` at most every 15 s;
+   - the open logger's `site-summary/`, `units/` and detail at most every 8 s.
 
-```jsonc
-{ "type": "event", "topic": "unit-summary", "data": [{ "id": "OS26100001", "online": true, "power": 2730, "todayEnergy": 8.2, "lastSeen": 1797920573620, "faults": 0 }] }
-{ "type": "event", "topic": "unit",   "data": { "id": "...", "ts": 0, "online": true, "power": 0, "values": { "pv1-voltage": 231.4 } } }
-{ "type": "event", "topic": "stats",  "data": { "units": 1200, "connected": 1078, "powerW": 3630000 } }
-{ "type": "event", "topic": "alerts", "data": [{ "id": "...", "type": "Device Offline", "severity": "critical" }] }
-{ "type": "ack", "reqId": "r1", "ok": true }
-{ "type": "pong" }
-```
+   So 1,000 loggers reporting every 30 s cause only a few requests a minute, not thousands.
+3. **Fallback polling.** It runs every 60 s while the socket is up and every 30 s when it isn't, so the screens keep updating even if the socket is blocked.
+4. **Resilience:**
+   - reconnects with exponential backoff and jitter;
+   - retries at once when the network returns or the tab becomes visible;
+   - sends a ping every 25 s and treats 70 s of silence as a dead socket;
+   - on close code **4401** (token rejected) it refreshes the token once, then reconnects or signs out.
+5. **Connection pill.** The top bar shows `Live`, `Reconnecting…`, or `Polling`. `Polling` means the socket keeps failing, usually because the page's origin is not in `ALLOWED_HOSTS` (a 403 at the handshake looks like a network error in the browser).
 
-### REST (`/api`)
+Lists render only the current page (100 rows), and live cells re-render on their own. Charts use ECharts (canvas) with LTTB down-sampling.
 
-`stats`, `fleet/power`, `roles`, `users` (CRUD), `zones`, `agencies` (CRUD), `inverters`, `inverters/:id`, `sites`, `units`, `units/:id`, `units/:id/telemetry`, `units/:id/history?keys=a,b,c&from&to`, `units/:id/energy?year&month`, `units/:id/controls`, `alerts`, `alerts/types`, `alerts/read`, `audit-logs`, `audit-logs/events`.
+## Deploying
 
-Lists accept `page`, `pageSize`, `q`, `sort`, `dir` and return `{ items, total, page, pageSize }`.
+1. Build with the production env:
 
-## Connecting the real backend
+   ```
+   NEXT_PUBLIC_API_URL=https://hopewind-api.unityess.cloud/api
+   NEXT_PUBLIC_WS_URL=wss://hopewind-api.unityess.cloud/ws/devices/data/
+   npm run build && npm start
+   ```
 
-Point the env vars at it. The frontend only depends on the contract above.
+2. On the backend, add the frontend's origin to `~/portals/docker-compose.yml` → `hopewind-api` → environment:
+   - `CORS_ALLOWED_ORIGINS` (needed for REST), e.g. `https://monitor.example.com`;
+   - `ALLOWED_HOSTS` (needed for the WebSocket), e.g. `monitor.example.com`.
 
-```
-NEXT_PUBLIC_API_URL=https://api.example.com
-NEXT_PUBLIC_WS_URL=wss://api.example.com/ws
-```
-
-`server/` is a development mock. It is not needed in production.
+3. Restart only the API service: `docker compose up -d --no-deps hopewind-api`.
 
 ## Project layout
 
 ```
-server/                 mock backend (seed data, fleet simulator, REST + WS)
-src/app/(app)/          pages (sidebar shell)
-src/components/ui/      design system: table, filters, badges, modal, toasts, stat cards
-src/components/charts/  ECharts wrapper, SVG power gauge
-src/lib/realtime/       WebSocket client, batched live store, hooks
-src/lib/api.ts          REST + SWR helpers
+src/app/login/                   sign in / OTP / reset
+src/app/(app)/                   authenticated screens (AuthGate + socket + shell)
+src/components/ui/               table, filters, badges, modal, toasts, stat cards
+src/components/charts/           ECharts wrapper, generation & energy cards, SVG gauge
+src/components/devices|alerts|ota/  feature components
+src/lib/api.ts                   fetch client, refresh-and-retry, SWR helpers
+src/lib/auth*.ts                 tokens, session, sign-in flows
+src/lib/realtime/                socket client, live store, throttled re-fetch
+src/lib/types.ts                 Hopewind response types
 ```
 
-Stack: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, ECharts 5, Zustand, SWR.
+Stack: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, ECharts 5, SWR, Zustand.

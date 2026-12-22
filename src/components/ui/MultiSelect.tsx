@@ -61,7 +61,18 @@ export function MultiSelect({
   };
 
   return (
-    <div className={clsx("relative", className)} ref={ref} style={{ width }}>
+    <div
+      className={clsx("relative", className)}
+      ref={ref}
+      style={{ width }}
+      onKeyDown={(e) => {
+        // Escape closes just this dropdown, not the modal around it
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          setOpen(false);
+        }
+      }}
+    >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

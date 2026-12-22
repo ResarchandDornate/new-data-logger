@@ -5,32 +5,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
-import { Building2, ChevronDown, ChevronRight, Cpu, Factory, Globe, LayoutGrid, ScrollText, Server, ShieldCheck, Siren } from "lucide-react";
+import { Building2, ChevronDown, ChevronRight, HardDriveDownload, LayoutGrid, Router, ShieldCheck, Siren } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
-import { CURRENT_USER } from "@/lib/session";
+import { useAuth } from "@/lib/auth";
 
-const NAV = [
+type Item = { href: string; label: string; icon: typeof LayoutGrid; staff?: boolean };
+type Group = { label: string; icon: typeof LayoutGrid; base: string; children: { href: string; label: string }[] };
+
+const NAV: (Item | Group)[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
-  {
-    label: "IAM",
-    icon: ShieldCheck,
-    base: "/iam",
-    children: [
-      { href: "/iam/roles", label: "Role Management" },
-      { href: "/iam/users", label: "User Management" },
-    ],
-  },
-  { href: "/zones", label: "Zones", icon: Globe },
-  { href: "/agencies", label: "Agencies", icon: Building2 },
-  { href: "/inverters", label: "Inverters", icon: Server },
-  { href: "/sites", label: "Sites", icon: Factory },
-  { href: "/units", label: "Units", icon: Cpu },
+  { label: "IAM", icon: ShieldCheck, base: "/iam", children: [{ href: "/iam/users", label: "User Management" }] },
+  { href: "/dataloggers", label: "Dataloggers", icon: Router },
+  { href: "/manufacturers", label: "Manufacturers", icon: Building2 },
   { href: "/alerts", label: "Alerts", icon: Siren },
-  { href: "/audit-logs", label: "Audit Logs", icon: ScrollText },
-] as const;
+  { href: "/firmware", label: "Firmware OTA", icon: HardDriveDownload, staff: true },
+];
 
 export function Sidebar() {
   const pathname = usePathname();
+  const user = useAuth((s) => s.user);
   const [iamOpen, setIamOpen] = useState(pathname.startsWith("/iam"));
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
@@ -51,10 +44,7 @@ export function Sidebar() {
                 <button
                   type="button"
                   onClick={() => setIamOpen((v) => !v)}
-                  className={clsx(
-                    "flex w-full items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors",
-                    active ? "text-brand-600" : "text-ink hover:bg-canvas",
-                  )}
+                  className={clsx("flex w-full items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors", active ? "text-brand-600" : "text-ink hover:bg-canvas")}
                   aria-expanded={iamOpen}
                 >
                   <item.icon className="size-4" strokeWidth={2.2} />
@@ -66,14 +56,7 @@ export function Sidebar() {
                     {item.children.map((c) => {
                       const on = isActive(c.href);
                       return (
-                        <Link
-                          key={c.href}
-                          href={c.href}
-                          className={clsx(
-                            "flex items-center gap-3 rounded-md py-1.5 pl-[42px] pr-3 text-[12.5px] transition-colors",
-                            on ? "font-medium text-brand-600" : "text-ink/80 hover:bg-canvas",
-                          )}
-                        >
+                        <Link key={c.href} href={c.href} className={clsx("flex items-center gap-3 rounded-md py-1.5 pl-[42px] pr-3 text-[12.5px] transition-colors", on ? "font-medium text-brand-600" : "text-ink/80 hover:bg-canvas")}>
                           <span className={clsx("size-1.5 rounded-full border", on ? "border-brand-500 bg-brand-500" : "border-faint")} />
                           {c.label}
                         </Link>
@@ -84,30 +67,31 @@ export function Sidebar() {
               </div>
             );
           }
+          if (item.staff && !user?.is_staff) return null;
           const on = isActive(item.href);
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={clsx(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors",
-                on ? "bg-brand-50 text-brand-600" : "text-ink hover:bg-canvas",
-              )}
+              className={clsx("flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors", on ? "bg-brand-50 text-brand-600" : "text-ink hover:bg-canvas")}
             >
               <item.icon className="size-4" strokeWidth={2.2} />
               {item.label}
+              {item.staff && <span className="ml-auto rounded bg-[#eef0f6] px-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted">Staff</span>}
             </Link>
           );
         })}
       </nav>
 
-      <div className="flex items-center gap-3 border-t border-line px-4 py-3">
-        <Avatar name={CURRENT_USER.name} tone="soft" size="md" />
-        <div className="min-w-0">
-          <div className="truncate text-[12.5px] font-semibold">{CURRENT_USER.name}</div>
-          <div className="truncate text-[11px] text-muted">{CURRENT_USER.email}</div>
+      {user && (
+        <div className="flex items-center gap-3 border-t border-line px-4 py-3">
+          <Avatar name={user.name || user.email} tone="soft" size="md" />
+          <div className="min-w-0">
+            <div className="truncate text-[12.5px] font-semibold">{user.name || user.email.split("@")[0]}</div>
+            <div className="truncate text-[11px] text-muted">{user.email}</div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

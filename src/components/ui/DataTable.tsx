@@ -177,7 +177,8 @@ export function TableFooter({
   pageSize: number;
   total: number;
   onPage: (p: number) => void;
-  onPageSize: (n: number) => void;
+  /** omit when the server fixes the page size */
+  onPageSize?: (n: number) => void;
   sizes?: number[];
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -186,6 +187,7 @@ export function TableFooter({
 
   return (
     <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-2.5 text-[12px] text-muted">
+      {onPageSize ? (
       <label className="flex items-center gap-2">
         Show
         <select
@@ -201,6 +203,9 @@ export function TableFooter({
         </select>
         entries
       </label>
+      ) : (
+        <span>{pageSize} per page</span>
+      )}
       <div className="mx-auto flex items-center gap-1">
         <PageBtn disabled={page <= 1} onClick={() => onPage(page - 1)} label="Previous page">
           <ChevronLeft className="size-3.5" />
@@ -259,8 +264,8 @@ function PageBtn({ children, active, disabled, onClick, label }: { children: Rea
 }
 
 // ------------------------------------------------------------------ column chooser ("View")
-export function useHiddenColumns(storageKey: string) {
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
+export function useHiddenColumns(storageKey: string, defaults: string[] = []) {
+  const [hidden, setHidden] = useState<Set<string>>(() => new Set(defaults));
   useEffect(() => {
     try {
       const raw = localStorage.getItem(`cols:${storageKey}`);

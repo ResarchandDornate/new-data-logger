@@ -1,25 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
-import { getRealtime } from "./client";
-import { pushAlerts, pushStats, pushSummaries, pushTelemetry } from "./store";
-import type { Alert, FleetStats, UnitSummary, UnitTelemetry } from "@/lib/types";
+import { socket } from "./socket";
+import { clearLive, pushLive } from "./store";
 
-/** Opens the shared socket once and routes channels into the live store. */
+/** Opens the Hopewind socket for the signed-in session and routes pushes into the live store. */
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    const rt = getRealtime();
-    rt.start();
-    const offs = [
-      rt.on<UnitSummary[]>("unit-summary", pushSummaries),
-      rt.on<UnitTelemetry>("unit", pushTelemetry),
-      rt.on<FleetStats>("stats", pushStats),
-      rt.on<Alert[]>("alerts", pushAlerts),
-      // fleet stats + alert feed are tiny and drive the shell, keep them always on
-      rt.subscribe(["stats", "alerts"]),
-    ];
-    return () => offs.forEach((off) => off());
+    const off = socket.onDevices(pushLive);
+    socket.start();
+    return () => {
+      off();
+      socket.stop();
+      clearLive();
+    };
   }, []);
-
   return <>{children}</>;
 }

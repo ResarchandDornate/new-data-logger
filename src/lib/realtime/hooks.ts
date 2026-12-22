@@ -1,49 +1,38 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { getRealtime, type ConnectionState } from "./client";
-import { useLive } from "./store";
-import type { UnitSummary } from "@/lib/types";
+import { useEffect, useSyncExternalStore } from "react";
+import { socket, type SocketState } from "./socket";
+import { useLive, watchDevice } from "./store";
+import { statusOf } from "@/lib/status";
+import { toMs } from "@/lib/format";
+import type { Device, DeviceStatus } from "@/lib/types";
 
-export function useConnectionState(): ConnectionState {
+export function useSocketState(): SocketState {
   return useSyncExternalStore(
-    (cb) => getRealtime().onStateChange(cb),
-    () => getRealtime().getState(),
+    (cb) => socket.onState(cb),
+    () => socket.getState(),
     () => "idle",
   );
 }
 
-/** Keep the server pushing these topics while the component is mounted. */
-export function useSubscription(topics: string[]) {
-  const key = topics.join("|");
-  useEffect(() => {
-    if (!key) return;
-    return getRealtime().subscribe(key.split("|"));
-  }, [key]);
+/** Poll interval for REST fallbacks: slow when the socket drives refreshes, faster without it. */
+export function usePollMs(base = 60_000) {
+  const s = useSocketState();
+  return s === "open" ? base : Math.min(base, 30_000);
 }
 
-/** Subscribe to live rows for exactly the units on screen. */
-export function useLiveUnits(ids: string[]) {
-  const topics = useMemo(() => ids.map((id) => `unit-summary:${id}`), [ids]);
-  useSubscription(topics);
+export function useWatchDevice(id: number | null) {
+  useEffect(() => (id ? watchDevice(id) : undefined), [id]);
 }
 
-/** Live summary for one unit, falling back to the REST snapshot. */
-export function useUnitLive(id: string, fallback?: UnitSummary): UnitSummary | undefined {
-  const live = useLive((s) => s.summaries[id]);
-  if (!live) return fallback;
-  if (fallback && fallback.lastSeen > live.lastSeen) return fallback;
-  return live;
+/** Freshest status + "last heard" for a logger, merging the REST row with socket pushes. */
+export function useDeviceStatus(device: Pick<Device, "id" | "status" | "last_heard_at"> | undefined | null): { status: DeviceStatus; heardAt: number | null } {
+  const live = useLive((s) => (device ? s.devices[device.id] : undefined));
+  const restHeard = toMs(device?.last_heard_at);
+  const heard = Math.max(restHeard ?? 0, live?.heardAt ?? 0) || null;
+  return { status: statusOf(live?.status ?? device?.status), heardAt: heard };
 }
 
-/** Listen to a raw channel with a stable handler. */
-export function useChannel<T>(channel: string, handler: (data: T) => void) {
-  const ref = useRef(handler);
-  ref.current = handler;
-  useEffect(() => getRealtime().on<T>(channel, (d) => ref.current(d)), [channel]);
-}
-
-/** Re-render every `ms` so relative times ("12s ago") stay fresh. */
 export function useNow(ms = 1000) {
   return useSyncExternalStore(
     (cb) => {

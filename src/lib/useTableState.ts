@@ -39,6 +39,7 @@ export function useTableState(initialSort?: SortState, initialSize = 20, initial
     search,
     setSearch: setSearchRaw,
     q,
-    query: { page, pageSize, q, sort: sort?.key, dir: sort?.dir },
+    /** DRF-style ordering param: "name" / "-name" */
+    ordering: sort ? `${sort.dir === "desc" ? "-" : ""}${sort.key}` : undefined,
   };
 }

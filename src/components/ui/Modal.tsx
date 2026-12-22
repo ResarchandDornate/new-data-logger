@@ -85,15 +85,33 @@ export function ConfirmDialog({
   );
 }
 
-export function FormField({ label, children, error, required }: { label: string; children: React.ReactNode; error?: string; required?: boolean }) {
+/**
+ * Labelled form row. Wraps a single native input in a <label> (click-to-focus).
+ * Pass `group` for composite controls (dropdowns, button groups, checkboxes):
+ * a <label> forwards every click inside it to its first control, which would
+ * toggle a dropdown shut or fire the wrong button.
+ */
+export function FormField({ label, children, error, required, group }: { label: string; children: React.ReactNode; error?: string; required?: boolean; group?: boolean }) {
+  const head = (
+    <span className="mb-1 block text-[12px] font-medium">
+      {label}
+      {required && <span className="text-red-500"> *</span>}
+    </span>
+  );
+  const err = error && <span className="mt-1 block text-[11.5px] text-red-600">{error}</span>;
+  if (group)
+    return (
+      <div className="block" role="group" aria-label={label}>
+        {head}
+        {children}
+        {err}
+      </div>
+    );
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] font-medium">
-        {label}
-        {required && <span className="text-red-500"> *</span>}
-      </span>
+      {head}
       {children}
-      {error && <span className="mt-1 block text-[11.5px] text-red-600">{error}</span>}
+      {err}
     </label>
   );
 }

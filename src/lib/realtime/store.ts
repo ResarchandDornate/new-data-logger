@@ -1,86 +1,100 @@
 "use client";
 
 import { create } from "zustand";
-import type { Alert, FleetStats, UnitSummary, UnitTelemetry } from "@/lib/types";
+import { mutate } from "swr";
+import type { LivePayload } from "@/lib/types";
 
 /**
- * Live state fed by the WebSocket. Incoming events are buffered and applied
- * at most every FLUSH_MS, so a burst of thousands of unit reports costs a
- * single state update. Components select by unit id, so a row only
- * re-renders when ITS unit changed.
+ * The socket pushes one reading per logger (NOT a site total). So we:
+ *  1. keep each logger's latest status/timestamp for instant status dots, and
+ *  2. treat every push as "something changed" and re-fetch the rollup endpoints
+ *     (overview, fleet-summary, site-summary, units), throttled so 1,000 loggers
+ *     reporting every 30 s don't turn into 1,000 requests.
  */
 
-const FLUSH_MS = 250;
-const STATS_HISTORY = 900; // ~30 min at one point per 2 s
+export interface LiveDevice extends LivePayload {
+  /** when THIS browser received a real_time_update for the logger */
+  heardAt: number | null;
+}
 
 interface LiveState {
-  summaries: Record<string, UnitSummary>;
-  telemetry: Record<string, UnitTelemetry>;
-  stats: FleetStats | null;
-  statsHistory: [number, number][];
-  newAlerts: number;
-  latestAlerts: Alert[];
-  ackAlerts: () => void;
+  devices: Record<number, LiveDevice>;
+  updates: number;
 }
 
-export const useLive = create<LiveState>((set) => ({
-  summaries: {},
-  telemetry: {},
-  stats: null,
-  statsHistory: [],
-  newAlerts: 0,
-  latestAlerts: [],
-  ackAlerts: () => set({ newAlerts: 0 }),
-}));
+export const useLive = create<LiveState>(() => ({ devices: {}, updates: 0 }));
 
-// ------------------------------------------------------------------ batching
-let pendingSummaries: Map<string, UnitSummary> | null = null;
-let pendingTelemetry: Map<string, UnitTelemetry> | null = null;
-let timer: ReturnType<typeof setTimeout> | null = null;
+const FLUSH_MS = 300;
+let pending: Map<number, LiveDevice> | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
-function scheduleFlush() {
-  if (timer) return;
-  timer = setTimeout(() => {
-    timer = null;
-    requestAnimationFrame(flush);
-  }, FLUSH_MS);
+export function pushLive(rows: LivePayload[], kind: "latest_data" | "real_time_update") {
+  const now = Date.now();
+  pending ??= new Map();
+  const prev = useLive.getState().devices;
+  for (const r of rows) {
+    if (r?.device_id == null) continue;
+    pending.set(r.device_id, { ...r, heardAt: kind === "real_time_update" ? now : (pending.get(r.device_id)?.heardAt ?? prev[r.device_id]?.heardAt ?? null) });
+  }
+  if (!flushTimer)
+    flushTimer = setTimeout(() => {
+      flushTimer = null;
+      const batch = pending;
+      pending = null;
+      if (!batch) return;
+      useLive.setState((s) => ({ devices: { ...s.devices, ...Object.fromEntries(batch) }, updates: s.updates + batch.size }));
+    }, FLUSH_MS);
+
+  if (kind === "real_time_update") invalidate(rows.map((r) => r.device_id));
 }
 
-function flush() {
-  const s = pendingSummaries;
-  const t = pendingTelemetry;
-  pendingSummaries = null;
-  pendingTelemetry = null;
-  if (!s && !t) return;
-  useLive.setState((state) => ({
-    summaries: s ? { ...state.summaries, ...Object.fromEntries(s) } : state.summaries,
-    telemetry: t ? { ...state.telemetry, ...Object.fromEntries(t) } : state.telemetry,
-  }));
+export function clearLive() {
+  pending = null;
+  useLive.setState({ devices: {}, updates: 0 });
 }
 
-export function pushSummaries(rows: UnitSummary[]) {
-  pendingSummaries ??= new Map();
-  for (const r of rows) pendingSummaries.set(r.id, r); // latest wins
-  scheduleFlush();
+// ------------------------------------------------------------------ throttled re-fetch
+const FLEET_MS = 15_000;
+const DEVICE_MS = 8_000;
+const watched = new Map<number, number>(); // device id -> refcount
+const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const lastRun = new Map<string, number>();
+
+/** Trailing-edge throttle: runs at most once per `ms`, never drops the last call. */
+function throttle(key: string, ms: number, fn: () => void) {
+  if (timers.has(key)) return;
+  const wait = Math.max(0, (lastRun.get(key) ?? 0) + ms - Date.now());
+  timers.set(
+    key,
+    setTimeout(() => {
+      timers.delete(key);
+      lastRun.set(key, Date.now());
+      fn();
+    }, wait),
+  );
 }
 
-export function pushTelemetry(t: UnitTelemetry) {
-  pendingTelemetry ??= new Map();
-  pendingTelemetry.set(t.id, t);
-  scheduleFlush();
+const isKey = (k: unknown): k is string => typeof k === "string";
+
+function invalidate(ids: number[]) {
+  throttle("fleet", FLEET_MS, () =>
+    mutate((k) => isKey(k) && (k.startsWith("/devices/devices/overview/") || k.startsWith("/devices/devices/fleet-summary/") || k.startsWith("/devices/devices/faults/"))),
+  );
+  for (const id of ids) {
+    if (!watched.has(id)) continue;
+    throttle(`dev:${id}`, DEVICE_MS, () => {
+      const p = `/devices/devices/${id}/`;
+      mutate((k) => isKey(k) && (k === p || k.startsWith(`${p}site-summary/`) || k.startsWith(`${p}units/`) || k.startsWith(`${p}status/`)));
+    });
+  }
 }
 
-export function pushStats(stats: FleetStats) {
-  useLive.setState((s) => {
-    const hist = s.statsHistory.length >= STATS_HISTORY ? s.statsHistory.slice(-STATS_HISTORY + 1) : s.statsHistory.slice();
-    hist.push([stats.ts, stats.powerW]);
-    return { stats, statsHistory: hist };
-  });
-}
-
-export function pushAlerts(alerts: Alert[]) {
-  useLive.setState((s) => ({
-    newAlerts: s.newAlerts + alerts.filter((a) => a.severity !== "info").length,
-    latestAlerts: [...alerts, ...s.latestAlerts].slice(0, 50),
-  }));
+/** Detail screens call this so pushes for their logger refresh its cards quickly. */
+export function watchDevice(id: number) {
+  watched.set(id, (watched.get(id) ?? 0) + 1);
+  return () => {
+    const n = (watched.get(id) ?? 1) - 1;
+    if (n <= 0) watched.delete(id);
+    else watched.set(id, n);
+  };
 }
