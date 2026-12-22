@@ -12,7 +12,7 @@ import { ApiError, apiPost, qs, useApi } from "@/lib/api";
 import { useIsStaff } from "@/lib/auth";
 import { fmtDateTime, fmtPower } from "@/lib/format";
 import type { CommandStatus, InverterCommand, InverterUnit } from "@/lib/types";
-import { useDevice, useDeviceId, useUnits } from "../data";
+import { useDevice, useDeviceId, useUnitPresence, useUnits } from "../data";
 
 type Cmd = "start" | "shutdown" | "reset";
 const CMD: Record<Cmd, { label: string; icon: typeof Play; tone: "primary" | "danger" | "secondary"; warn: string }> = {
@@ -38,6 +38,7 @@ export default function ControlTab() {
   const staff = useIsStaff();
   const { data: device } = useDevice(id);
   const { data: units, error } = useUnits(id);
+  const presence = useUnitPresence(id);
   const [confirm, setConfirm] = useState<{ unit: InverterUnit; cmd: Cmd } | null>(null);
   const [unitFilter, setUnitFilter] = useState<number | null>(null);
 
@@ -95,7 +96,7 @@ export default function ControlTab() {
                 <span className="text-[13px] font-semibold">{u.name}</span>
                 <span className="text-[11.5px] text-faint">#{u.unit_id}</span>
                 <span className="ml-auto">
-                  <UnitState state={u.state} reason={u.state_reason} />
+                  <UnitState state={presence.get(u.unit_id)?.state ?? u.state} reason={presence.get(u.unit_id)?.reason ?? u.state_reason} />
                 </span>
               </div>
               <div className="mt-1 text-[12px] text-muted">

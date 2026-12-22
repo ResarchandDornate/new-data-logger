@@ -6,11 +6,14 @@ const MAP: Record<string, string> = {
   offline: "border-[#e6e8ef] bg-[#f1f2f6] text-muted",
 };
 
-/** Inverter (unit) state from units/: online | offline | fault | anything else the backend adds. */
+/**
+ * Inverter state badge. Pass the presence from useUnitPresence() (20-minute rule);
+ * falls back to the backend's units/ state while recent readings are loading.
+ */
 export function UnitState({ state, reason }: { state: string; reason?: string | null }) {
   const cls = MAP[state] ?? "border-amber-200 bg-amber-50 text-amber-700";
   return (
-    <span className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-[1px] text-[11px] font-medium capitalize", cls)} title={reason ? `Reason: ${reason.replace(/_/g, " ")}` : undefined}>
+    <span className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-[1px] text-[11px] font-medium capitalize", cls)} title={reason ? reason.replace(/_/g, " ") : undefined}>
       <span className={clsx("size-1.5 rounded-full", state === "online" ? "bg-green-500" : state === "fault" ? "bg-red-500" : state === "offline" ? "bg-faint" : "bg-amber-400")} />
       {state}
     </span>

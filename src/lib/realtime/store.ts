@@ -84,7 +84,8 @@ function invalidate(ids: number[]) {
     if (!watched.has(id)) continue;
     throttle(`dev:${id}`, DEVICE_MS, () => {
       const p = `/devices/devices/${id}/`;
-      mutate((k) => isKey(k) && (k === p || k.startsWith(`${p}site-summary/`) || k.startsWith(`${p}units/`) || k.startsWith(`${p}status/`)));
+      const recent = `/devices/readings/?device=${id}&range=1h`; // inverter 20-minute presence rule
+      mutate((k) => isKey(k) && (k === p || k.startsWith(`${p}site-summary/`) || k.startsWith(`${p}units/`) || k.startsWith(`${p}status/`) || k.startsWith(recent)));
     });
   }
 }

@@ -14,7 +14,7 @@ import { qs, useApi } from "@/lib/api";
 import { usePollMs } from "@/lib/realtime/hooks";
 import { DASH, energyParts, fmtDateTime, fmtNum, fmtPower, num, powerParts } from "@/lib/format";
 import type { Paged, PvInput, Reading } from "@/lib/types";
-import { useDeviceId, useUnits } from "../../data";
+import { useDeviceId, useUnitPresence, useUnits } from "../../data";
 
 const Unit = ({ children }: { children: React.ReactNode }) => <span className="text-[12px] font-medium text-muted">{children}</span>;
 
@@ -24,6 +24,7 @@ export default function InverterPage() {
   const poll = usePollMs();
   const { data: units } = useUnits(id);
   const unit = units?.units.find((u) => u.unit_id === unitId);
+  const presence = useUnitPresence(id).get(unitId);
   // newest full reading for strings / MPPT / per-phase values
   const { data: rd } = useApi<Paged<Reading>>(`/devices/readings/${qs({ device: id, inverter_id: unitId, page_size: 1, range: "7d" })}`, { refreshInterval: poll });
   const reading = rd?.results[0];
@@ -49,7 +50,8 @@ export default function InverterPage() {
           <ArrowLeft className="size-4" />
         </Link>
         <h2 className="text-[16px] font-semibold">{unit?.name ?? <Skeleton className="h-5 w-40" />}</h2>
-        {unit && <UnitState state={unit.state} reason={unit.state_reason} />}
+        {unit && <UnitState state={presence?.state ?? unit.state} reason={presence?.reason ?? unit.state_reason} />}
+        {presence?.state === "online" && presence.zeroSince != null && <span className="text-[12px] text-muted">{presence.reason}</span>}
         {l?.queued_offline && <Badge tone="blue">replaying buffered data</Badge>}
       </div>
 

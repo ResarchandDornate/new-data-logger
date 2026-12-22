@@ -11,15 +11,31 @@ import { UnitState } from "@/components/devices/UnitState";
 import { ApiError, apiPatch } from "@/lib/api";
 import { DASH, fmtDateTime, fmtNum, fmtPower } from "@/lib/format";
 import type { InverterUnit } from "@/lib/types";
-import { useDeviceId, useUnits } from "../data";
+import { OFFLINE_AFTER_MIN } from "@/lib/unitPresence";
+import { useDeviceId, useUnitPresence, useUnits } from "../data";
 
 export default function InvertersTab() {
   const id = useDeviceId();
   const { data, error, isLoading, mutate } = useUnits(id);
+  const presence = useUnitPresence(id);
   const [renaming, setRenaming] = useState<InverterUnit | null>(null);
+  const online = data ? data.units.filter((u) => (presence.get(u.unit_id)?.state ?? u.state) === "online").length : 0;
 
   const columns: Column<InverterUnit>[] = [
-    { key: "state", header: "State", render: (u) => <UnitState state={u.state} reason={u.state_reason} /> },
+    {
+      key: "state",
+      header: "State",
+      render: (u) => {
+        const p = presence.get(u.unit_id);
+        return (
+          <span className="flex items-center gap-1.5 whitespace-nowrap">
+            <UnitState state={p?.state ?? u.state} reason={p?.reason ?? u.state_reason} />
+            {/* still Online but at 0 W: show how long, it turns Offline at 20 min */}
+            {p?.state === "online" && p.zeroSince != null && <span className="text-[11px] text-muted">{p.reason.replace(/ \(.*\)$/, "")}</span>}
+          </span>
+        );
+      },
+    },
     {
       key: "name",
       header: "Inverter",
@@ -67,7 +83,7 @@ export default function InvertersTab() {
         <h2 className="text-[15px] font-semibold">Inverters</h2>
         {data && (
           <span className="text-[12px] text-muted">
-            {data.units_online} of {data.unit_count} online
+            {online} of {data.unit_count} online · offline after {OFFLINE_AFTER_MIN} min at 0 W
           </span>
         )}
       </div>
