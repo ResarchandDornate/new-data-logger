@@ -7,6 +7,7 @@ import { ArrowRight, Cloud, DatabaseBackup, Eye, EyeOff, LoaderCircle, Lock, Mai
 import clsx from "clsx";
 import { requestPasswordReset, sendOtp, signIn, verifyOtp } from "@/lib/auth";
 import { tokens } from "@/lib/auth-tokens";
+import { useLightOnly } from "@/lib/preferences";
 import { inputClass } from "@/components/ui/primitives";
 
 export default function LoginPage() {
@@ -28,6 +29,7 @@ const CAPABILITIES = [
 ];
 
 function Login() {
+  useLightOnly(); // the sign-in page is always light, whatever the saved theme
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next") || "/dashboard";

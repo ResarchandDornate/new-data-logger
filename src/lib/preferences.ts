@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { create } from "zustand";
-import { SCALE_KEY, THEME_KEY } from "./prefs-boot";
+import { DEFAULT_THEME, SCALE_KEY, THEME_KEY } from "./prefs-boot";
 
 export type ThemePref = "light" | "dark" | "system";
 export type ScalePref = "auto" | "100" | "90" | "80" | "67";
@@ -11,6 +12,8 @@ interface Prefs {
   scale: string; // "auto" or a percentage (from the picker or ?scale=)
   resolvedTheme: "light" | "dark";
   effectiveScale: number;
+  /** set while a light-only page (sign-in) is mounted */
+  lightOnly: boolean;
 }
 
 const TV_UA = /smart-?tv|tizen|web0s|webos|netcast|hbbtv|bravia|googletv|android tv|aftb|aftt|aftm|crkey/i;
@@ -25,11 +28,11 @@ export function autoScale(width = window.innerWidth, ua = navigator.userAgent) {
 
 const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)");
 
-export const usePrefs = create<Prefs>(() => ({ theme: "system", scale: "auto", resolvedTheme: "light", effectiveScale: 100 }));
+export const usePrefs = create<Prefs>(() => ({ theme: DEFAULT_THEME, scale: "auto", resolvedTheme: "light", effectiveScale: 100, lightOnly: false }));
 
 function apply() {
-  const { theme, scale } = usePrefs.getState();
-  const resolvedTheme = theme === "system" ? (darkQuery().matches ? "dark" : "light") : theme;
+  const { theme, scale, lightOnly } = usePrefs.getState();
+  const resolvedTheme = lightOnly ? "light" : theme === "system" ? (darkQuery().matches ? "dark" : "light") : theme;
   const effectiveScale = scale === "auto" ? autoScale() : Number(scale) || 100;
   const root = document.documentElement;
   root.dataset.theme = resolvedTheme;
@@ -45,7 +48,7 @@ let started = false;
 export function startPrefs() {
   if (started || typeof window === "undefined") return;
   started = true;
-  const theme = (localStorage.getItem(THEME_KEY) as ThemePref) || "system";
+  const theme = (localStorage.getItem(THEME_KEY) as ThemePref) || DEFAULT_THEME;
   const scale = localStorage.getItem(SCALE_KEY) || "auto";
   usePrefs.setState({ theme, scale });
   apply();
@@ -62,6 +65,18 @@ export function setThemePref(theme: ThemePref) {
   localStorage.setItem(THEME_KEY, theme);
   usePrefs.setState({ theme });
   apply();
+}
+
+/** Keep the page in the light theme while mounted (sign-in); the saved theme returns afterwards. */
+export function useLightOnly() {
+  useEffect(() => {
+    usePrefs.setState({ lightOnly: true });
+    apply();
+    return () => {
+      usePrefs.setState({ lightOnly: false });
+      apply();
+    };
+  }, []);
 }
 
 export function setScalePref(scale: string) {

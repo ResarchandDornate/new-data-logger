@@ -27,9 +27,14 @@ function refreshNames() {
   mutateGlobal((k) => typeof k === "string" && (k.startsWith("/devices/devices/") || k.startsWith("/devices/devices?")));
 }
 
+/** Form rows: one column on phones, two on tablets, four on wide screens (fields fill their cell). */
+const FIELDS_GRID = "grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4";
+/** Full-width save button on phones, natural width from tablet up. */
+const SAVE_BTN = "mt-3 w-full sm:w-auto";
+
 export default function SettingsPage() {
   return (
-    <div className="max-w-6xl space-y-4">
+    <div className="space-y-4">
       <PageHeader title="Settings" />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Profile />
@@ -58,10 +63,10 @@ function InfoRow({ icon: Icon, label, value, tone, title }: { icon: typeof User;
   return (
     <div className="flex items-center gap-2.5 py-[7px]" title={title}>
       <Icon className="size-3.5 shrink-0 text-faint" />
-      <span className="text-[12.5px] text-muted">{label}</span>
+      <span className="shrink-0 text-[12.5px] text-muted">{label}</span>
       <span
         className={clsx(
-          "ml-auto truncate text-right text-[12.5px] font-semibold",
+          "ml-auto min-w-0 truncate text-right text-[12.5px] font-semibold",
           tone === "ok" ? "text-green-700" : tone === "warn" ? "text-amber-700" : tone === "bad" ? "text-red-600" : "text-ink",
         )}
       >
@@ -139,6 +144,7 @@ function DevicePicker({ value, onChange, devices, loading }: { value: string[]; 
       onChange={onChange}
       placeholder={loading ? "Loading devices…" : "Select a device"}
       width={240}
+      className="!w-full"
     />
   );
 }
@@ -177,13 +183,13 @@ function DeviceNames() {
 
   return (
     <Section title="Device names" subtitle="Choose a device and edit the name shown across the portal">
-      <div className="flex flex-wrap items-start gap-3">
+      <div className={FIELDS_GRID}>
         <FormField label="Device" group>
           <DevicePicker value={pick} onChange={setPick} devices={devices} loading={isLoading} />
         </FormField>
         <FormField label="Device name" error={error}>
           <input
-            className={clsx(inputClass, "w-[260px]")}
+            className={inputClass}
             value={name}
             disabled={!device}
             maxLength={120}
@@ -196,7 +202,7 @@ function DeviceNames() {
           />
         </FormField>
       </div>
-      <Button className="mt-3" onClick={save} loading={saving} disabled={!canSave}>
+      <Button className={SAVE_BTN} onClick={save} loading={saving} disabled={!canSave}>
         Save device name
       </Button>
     </Section>
@@ -242,12 +248,12 @@ function InverterNames() {
 
   return (
     <Section title="Inverter names" subtitle="Give any inverter a name of its own; it replaces “Inverter N” across the portal">
-      <div className="flex flex-wrap items-start gap-3">
+      <div className={FIELDS_GRID}>
         <FormField label="Device" group>
           <DevicePicker value={pick} onChange={setPick} devices={devices} loading={isLoading} />
         </FormField>
         <FormField label="Inverter">
-          <select className={clsx(inputClass, "w-[200px]")} value={unitId} onChange={(e) => setUnitId(e.target.value)} disabled={!deviceId || !units}>
+          <select className={inputClass} value={unitId} onChange={(e) => setUnitId(e.target.value)} disabled={!deviceId || !units}>
             <option value="">{!deviceId ? "Select a device first" : !units ? "Loading…" : units.units.length ? "Select an inverter" : "No inverters on this device"}</option>
             {units?.units.map((u) => (
               <option key={u.unit_id} value={u.unit_id}>
@@ -258,7 +264,7 @@ function InverterNames() {
         </FormField>
         <FormField label="Inverter name" error={error}>
           <input
-            className={clsx(inputClass, "w-[240px]")}
+            className={inputClass}
             value={name}
             disabled={!unit}
             maxLength={80}
@@ -272,7 +278,7 @@ function InverterNames() {
         </FormField>
       </div>
       {unit && <p className="mt-1 text-[11.5px] text-muted">Leave empty to reset to “Inverter {unit.unit_id}”. Up to 80 characters.</p>}
-      <Button className="mt-3" onClick={save} loading={saving} disabled={!canSave}>
+      <Button className={SAVE_BTN} onClick={save} loading={saving} disabled={!canSave}>
         Save inverter name
       </Button>
     </Section>
@@ -293,7 +299,7 @@ function Appearance() {
       <div className="divide-y divide-line">
         <Row
           title="Colour theme"
-          hint="Dark suits a control room or a night shift; System follows your operating system and switches with it."
+          hint="Light is the default. Dark suits a control room or a night shift; System follows your operating system and switches with it. The sign-in page always uses Light."
           control={
             <Segmented<ThemePref>
               value={theme}
@@ -324,12 +330,13 @@ function Appearance() {
 
 function Row({ title, hint, control }: { title: string; hint: React.ReactNode; control: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-4 py-3 first:pt-0 last:pb-0">
-      <div className="min-w-0 flex-1 basis-[420px]">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0 flex-1 basis-full md:basis-[420px]">
         <div className="text-[13px] font-medium">{title}</div>
         <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{hint}</p>
       </div>
-      <div className="shrink-0">{control}</div>
+      {/* on phones the control drops under the text and can scroll sideways if it ever gets too wide */}
+      <div className="max-w-full shrink-0 overflow-x-auto">{control}</div>
     </div>
   );
 }
