@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Cloud, DatabaseBackup, Eye, EyeOff, KeyRound, LoaderCircle, Lock, Mail, Network, ShieldCheck, Waypoints } from "lucide-react";
+import { ArrowRight, Cloud, DatabaseBackup, Eye, EyeOff, LoaderCircle, Lock, Mail, Network, ShieldCheck, Waypoints } from "lucide-react";
 import clsx from "clsx";
 import { requestPasswordReset, sendOtp, signIn, verifyOtp } from "@/lib/auth";
 import { tokens } from "@/lib/auth-tokens";
@@ -163,11 +163,7 @@ function Login() {
               </div>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
-              {step === "signin" ? <Lock className="size-3" /> : step === "otp" ? <ShieldCheck className="size-3" /> : <KeyRound className="size-3" />}
-              Monitoring portal
-            </span>
-            <h2 className="mt-4 text-[26px] font-semibold tracking-[-0.02em]">{heading}</h2>
+            <h2 className="text-[26px] font-semibold tracking-[-0.02em]">{heading}</h2>
             <p className="mt-1 text-[13.5px] text-muted">{sub}</p>
 
             {error && (
