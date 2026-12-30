@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Clock, Cpu, Microchip, Router, Thermometer, TriangleAlert, Wifi, WifiOff } from "lucide-react";
 import { StatCard } from "@/components/ui/StatCard";
 import { TILE } from "@/components/ui/IconTile";
@@ -129,7 +130,17 @@ export default function DataloggerDetails() {
       <GenerationCard device={id} title="Plant" poll={poll} />
       <EnergySummaryCard device={id} />
 
-      {!device?.units_configured && device && (
+      {/* PCS loggers have no inverters: units_configured does not apply to them */}
+      {device?.pcs_units ? (
+        <p className="flex items-center gap-2 text-[12px] text-muted">
+          <Router className="size-3.5" /> This logger fronts a battery PCS: live values, faults and diagnostics are on the{" "}
+          <Link href={`/dataloggers/${id}/pcs`} className="font-medium text-brand-600 hover:underline">
+            Battery PCS
+          </Link>{" "}
+          tab.
+        </p>
+      ) : null}
+      {!device?.units_configured && !device?.pcs_units && device && (
         <p className="flex items-center gap-2 text-[12px] text-muted">
           <Router className="size-3.5" /> No inverters configured on this logger yet.
         </p>

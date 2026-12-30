@@ -87,7 +87,9 @@ export function powerAreaOption(raw: Pt[], color = "#f97316", multiDay = false) 
         data: points.map((p) => p[1]),
         symbol: "circle",
         symbolSize: 4,
-        showSymbol: points.length < 120,
+        showSymbol: false,
+        smooth: 0.35,
+        smoothMonotone: "x",
         sampling: "lttb",
         connectNulls: false,
         lineStyle: { width: 2, color },
@@ -117,6 +119,8 @@ export function meterOption(raw: Pt[], multiDay = false) {
     name,
     data,
     showSymbol: false,
+    smooth: 0.35,
+    smoothMonotone: "x",
     sampling: "lttb",
     connectNulls: false,
     lineStyle: { width: 2, color },
@@ -169,5 +173,46 @@ export function energyBarOption(rows: { time: string | number; kwh: number | nul
         ),
       },
     ],
+  };
+}
+
+/**
+ * Battery PCS trend: several lines of ONE unit on a real time axis (a PCS works day and night,
+ * so nothing is trimmed). Points are [epochMs, value|null]; null breaks the line ("not read").
+ * `signed` adds the + discharge / − charge word to tooltip values.
+ */
+export function pcsTrendOption(series: { name: string; color: string; data: Pt[] }[], unit: string, digits = 1, signed = false) {
+  const fmt = (x: number | null) => {
+    if (x == null) return "—";
+    const s = `${Math.abs(x).toLocaleString("en-IN", { maximumFractionDigits: digits })} ${unit}`;
+    if (!signed) return `${x.toLocaleString("en-IN", { maximumFractionDigits: digits })} ${unit}`;
+    return x > 0 ? `${s} discharge` : x < 0 ? `${s} charge` : `${s} idle`;
+  };
+  return {
+    grid: { left: 56, right: 16, top: series.length > 1 ? 34 : 16, bottom: 28 },
+    legend: series.length > 1 ? { top: 0, right: 8, icon: "circle", itemWidth: 9, itemHeight: 9, textStyle: { color: "#4b5563", fontSize: 12 } } : undefined,
+    tooltip: {
+      ...TOOLTIP,
+      formatter: (ps: { seriesName: string; color: string; value: Pt }[]) => {
+        if (!ps.length) return "";
+        const rows = ps.map((p) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};margin-right:6px"></span>${p.seriesName} <b>${fmt(p.value[1])}</b>`);
+        return `${fmtDateTime(ps[0].value[0])}<br/>${rows.join("<br/>")}`;
+      },
+    },
+    xAxis: { type: "time", ...AXIS, splitLine: { show: false }, axisLabel: { ...AXIS.axisLabel, hideOverlap: true } },
+    yAxis: { type: "value", scale: !signed, ...AXIS, axisLabel: { ...AXIS.axisLabel, formatter: (x: number) => `${x.toLocaleString("en-IN", { maximumFractionDigits: 1 })}` } },
+    series: series.map((s) => ({
+      type: "line",
+      name: s.name,
+      data: s.data,
+      showSymbol: false,
+      smooth: 0.35,
+      smoothMonotone: "x",
+      sampling: "lttb",
+      connectNulls: false,
+      lineStyle: { width: series.length > 1 ? 1.6 : 2, color: s.color },
+      itemStyle: { color: s.color },
+      markLine: signed ? { symbol: "none", silent: true, label: { show: false }, lineStyle: { color: "#c3c8d2", type: "dashed", width: 1 }, data: [{ yAxis: 0 }] } : undefined,
+    })),
   };
 }

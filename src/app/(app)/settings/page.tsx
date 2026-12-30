@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import useSWR, { mutate as mutateGlobal } from "swr";
 import clsx from "clsx";
-import { Building, Database, KeyRound, Mail, Monitor, Moon, Phone, Radio, Sun, User } from "lucide-react";
+import { Activity, Building, Database, KeyRound, Mail, Monitor, Moon, Phone, Radio, Sun, User } from "lucide-react";
 import { Button, PageHeader, Segmented, inputClass } from "@/components/ui/primitives";
 import { FormField } from "@/components/ui/Modal";
 import { MultiSelect } from "@/components/ui/MultiSelect";
@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { DASH, fmtAgo, fmtDateTime } from "@/lib/format";
 import { useNow, useSocketState } from "@/lib/realtime/hooks";
 import { useLive } from "@/lib/realtime/store";
+import { isBackendDown, useHealthSnapshot } from "@/lib/health";
 import { setScalePref, setThemePref, usePrefs, type ThemePref } from "@/lib/preferences";
 import type { Device, UnitsResponse } from "@/lib/types";
 
@@ -110,6 +111,9 @@ function SystemHealth() {
   const { data: db, error: dbErr } = useApi<{ database: string }>("/devices/health/db/", { refreshInterval: 30_000 });
   const [streamLabel, streamTone] = SOCKET_LABEL[socketState] ?? ["Unknown", "warn"];
   const dbOk = db?.database?.toLowerCase() === "ok";
+  // shares the pop-up notifier's poll (no extra requests); empty until its first answer
+  const { data: health } = useHealthSnapshot();
+  const pipe = health?.ok ? health.data.pipeline : null;
 
   return (
     <Section title="System health" subtitle="Backend and ingestion status">
@@ -130,6 +134,19 @@ function SystemHealth() {
           value={mqttErr ? DASH : mqtt?.queue_depth == null ? DASH : `${mqtt.queue_depth.toLocaleString("en-IN")} message(s)`}
         />
         <InfoRow icon={Database} label="Database" value={dbErr ? "Unreachable" : !db ? "…" : dbOk ? "OK" : db.database} tone={dbErr ? "bad" : !db ? undefined : dbOk ? "ok" : "bad"} />
+        <InfoRow
+          icon={Activity}
+          label="Data pipeline"
+          value={pipe ? (pipe.status === "ok" ? "OK" : pipe.status === "down" ? "Down" : "Degraded") : isBackendDown(health) ? "Unreachable" : health && !health.ok ? "Not available" : "…"}
+          tone={pipe ? (pipe.status === "ok" ? "ok" : pipe.status === "down" ? "bad" : "warn") : isBackendDown(health) ? "bad" : undefined}
+          title={pipe ? `MQTT worker ${pipe.mqtt_worker} · broker ${pipe.broker} · HiveMQ bridge ${pipe.bridge} · cloud ${pipe.cloud}${pipe.last_message_at ? ` · last message ${fmtDateTime(pipe.last_message_at)}` : ""}` : undefined}
+        />
+        <InfoRow
+          icon={Activity}
+          label="Connection issues"
+          value={health?.ok ? (health.data.issue_count === 0 ? "None" : `${health.data.issue_count} (${health.data.pipeline.issues.length} server, ${health.data.issue_count - health.data.pipeline.issues.length} logger)`) : DASH}
+          tone={health?.ok ? (health.data.issue_count === 0 ? "ok" : "warn") : undefined}
+        />
       </div>
     </Section>
   );

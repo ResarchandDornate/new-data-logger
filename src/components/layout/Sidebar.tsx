@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
-import { Building2, ChevronDown, ChevronRight, HardDriveDownload, LayoutGrid, Router, Settings, ShieldCheck, Siren } from "lucide-react";
+import { BatteryCharging, Building2, ChevronDown, ChevronRight, HardDriveDownload, LayoutGrid, Router, Settings, ShieldCheck, Siren } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { useAuth } from "@/lib/auth";
 
@@ -16,6 +16,7 @@ const NAV: (Item | Group)[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
   { label: "IAM", icon: ShieldCheck, base: "/iam", children: [{ href: "/iam/users", label: "User Management" }] },
   { href: "/dataloggers", label: "Dataloggers", icon: Router },
+  { href: "/pcs", label: "PCS", icon: BatteryCharging },
   { href: "/manufacturers", label: "Manufacturers", icon: Building2 },
   { href: "/alerts", label: "Alerts", icon: Siren },
   { href: "/firmware", label: "Firmware OTA", icon: HardDriveDownload, staff: true },

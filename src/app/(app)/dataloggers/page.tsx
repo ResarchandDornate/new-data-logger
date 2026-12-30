@@ -51,7 +51,19 @@ export default function DataloggersPage() {
     },
     { key: "serial", header: "Serial", className: "whitespace-nowrap", render: (d) => <span className="text-ink/80">{d.serial_number}</span> },
     { key: "location", header: "Location", className: "whitespace-nowrap", render: (d) => [d.city, d.state].filter(Boolean).join(", ") || <span className="text-faint">{DASH}</span> },
-    { key: "inverters", header: "Inverters", render: (d) => <Inverters row={fleet?.[d.id]} configured={d.units_configured} /> },
+    {
+      key: "inverters",
+      header: "Inverters",
+      // PCS loggers: inverter unit counts (units_configured / units_answering) do not apply
+      render: (d) =>
+        d.pcs_units ? (
+          <Link href={`/dataloggers/${d.id}/pcs`} className="hover:underline">
+            <Badge tone="purple">Battery PCS{d.pcs_units > 1 ? ` ×${d.pcs_units}` : ""}</Badge>
+          </Link>
+        ) : (
+          <Inverters row={fleet?.[d.id]} configured={d.units_configured} />
+        ),
+    },
     { key: "power", header: "Power / Capacity", render: (d) => <PowerCell row={fleet?.[d.id]} capacityKw={num(d.capacity)} /> },
     { key: "today", header: "Today", className: "whitespace-nowrap tnum", render: (d) => fmtNum(fleet?.[d.id]?.today_energy_kwh, 2, "kWh") },
     { key: "temp", header: "Temp.", className: "whitespace-nowrap tnum", render: (d) => fmtNum(fleet?.[d.id]?.temperature, 1, "°C") },
