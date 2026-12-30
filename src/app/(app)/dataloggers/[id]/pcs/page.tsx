@@ -68,7 +68,7 @@ function PcsTabInner() {
       <Card>
         <EmptyState
           title="No battery PCS on this logger"
-          hint="A PCS appears here once its logger publishes on ornate/<site>/<serial>/pcs/1/… (schema ornate-pcs-1)."
+          hint="This logger has no battery PCS connected. Readings, faults and status will appear here automatically once a PCS is connected to this logger."
           icon={<BatteryCharging className="size-5" />}
         />
       </Card>

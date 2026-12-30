@@ -15,7 +15,7 @@ const TABS: { seg: string; label: string; icon: typeof CreditCard; staff?: boole
   { seg: "/inverters", label: "Inverters", icon: Server },
   { seg: "/parameters", label: "Parameters", icon: SlidersHorizontal },
   { seg: "/meter", label: "Energy Meter", icon: Gauge },
-  { seg: "/pcs", label: "Battery PCS", icon: BatteryCharging, pcs: true }, // only when the logger fronts a PCS
+  { seg: "/pcs", label: "Battery PCS", icon: BatteryCharging }, // shown on every logger; empty state when no PCS
   { seg: "/control", label: "Setup and Control", icon: Settings2, staff: true },
   { seg: "/alerts", label: "Alerts", icon: Siren },
   { seg: "/settings", label: "Settings", icon: Settings },
